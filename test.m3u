@@ -1,3 +1,35 @@
-{
-    
-}
+#EXTM3U
+#EXTINF:-1 tvg-id="" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/b/b5/Animated-Flag-Poland.gif" tvg-name="### KANAŁY TVN PLAYER ᴴᴰ ###" group-title="PL| KANAŁY TVN PLAYER ᴴᴰ",### KANAŁY TVN PLAYER ᴴᴰ ###
+http://pro.dynexisis.xyz_1123566
+#EXTINF:-1 tvg-id="" tvg-logo="http://photo-tmdb.com/stalker_portal/misc/logos/320/9826.jpg?22683" tvg-name="PL: TVN ᴴᴰ" group-title="PL| KANAŁY TVN PLAYER ᴴᴰ",PL: TVN ᴴᴰ
+http://pro.dynexisis.xyz_784760
+#EXTINF:-1 tvg-id="" tvg-logo="http://photo-tmdb.com/stalker_portal/misc/logos/320/9830.jpg?69796" tvg-name="PL: TVN 7 ᴴᴰ" group-title="PL| KANAŁY TVN PLAYER ᴴᴰ",PL: TVN 7 ᴴᴰ
+http://pro.dynexisis.xyz_784756
+#EXTINF:-1 tvg-id="" tvg-logo="http://photo-tmdb.com/stalker_portal/misc/logos/320/9840.png?41672" tvg-name="PL: TTV ᴴᴰ" group-title="PL| KANAŁY TVN PLAYER ᴴᴰ",PL: TTV ᴴᴰ
+http://pro.dynexisis.xyz_784746
+#EXTINF:-1 tvg-id="" tvg-logo="http://photo-tmdb.com/stalker_portal/misc/logos/320/9826.jpg?67957" tvg-name="PL: TVN CZAS NA ŚLUB ᴴᴰ" group-title="PL| KANAŁY TVN PLAYER ᴴᴰ",PL: TVN CZAS NA ŚLUB ᴴᴰ
+http://pro.dynexisis.xyz_1053843
+#EXTINF:-1 tvg-id="" tvg-logo="http://photo-tmdb.com/stalker_portal/misc/logos/320/9826.jpg?35622" tvg-name="PL: TVN KULINARNE PODRÓŻE ᴴᴰ" group-title="PL| KANAŁY TVN PLAYER ᴴᴰ",PL: TVN KULINARNE PODRÓŻE ᴴᴰ
+http://pro.dynexisis.xyz_1053841
+#EXTINF:-1 tvg-id="" tvg-logo="http://photo-tmdb.com/stalker_portal/misc/logos/320/9826.jpg?67957" tvg-name="PL: TVN PATROL ONLINE ᴴᴰ" group-title="PL| KANAŁY TVN PLAYER ᴴᴰ",PL: TVN PATROL ONLINE ᴴᴰ
+http://pro.dynexisis.xyz_1053839
+#EXTINF:-1 tvg-id="" tvg-logo="http://photo-tmdb.com/stalker_portal/misc/logos/320/9695.jpg?99299" tvg-name="PL: TVN MILIONERZY ᴴᴰ" group-title="PL| KANAŁY TVN PLAYER ᴴᴰ",PL: TVN MILIONERZY ᴴᴰ
+http://pro.dynexisis.xyz_780394
+#EXTINF:-1 tvg-id="" tvg-logo="http://photo-tmdb.com/stalker_portal/misc/logos/320/9821.png?12403" tvg-name="PL: TVN KRYMINALNIE ᴴᴰ" group-title="PL| KANAŁY TVN PLAYER ᴴᴰ",PL: TVN KRYMINALNIE ᴴᴰ
+http://pro.dynexisis.xyz_684065
+#EXTINF:-1 tvg-id="" tvg-logo="http://photo-tmdb.com/stalker_portal/misc/logos/320/9826.jpg?41569" tvg-name="PL: TVN KULTOWE SERIALE ᴴᴰ" group-title="PL| KANAŁY TVN PLAYER ᴴᴰ",PL: TVN KULTOWE SERIALE ᴴᴰ
+http://pro.dynexisis.xyz_684063
+#EXTINF:-1 tvg-id="" tvg-logo="http://photo-tmdb.com/stalker_portal/misc/logos/320/9819.png?88184" tvg-name="PL: TVN MOMENTY PRAWDY ᴴᴰ" group-title="PL| KANAŁY TVN PLAYER ᴴᴰ",PL: TVN MOMENTY PRAWDY ᴴᴰ
+http://pro.dynexisis.xyz_684061
+#EXTINF:-1 tvg-id="" tvg-logo="http://photo-tmdb.com/stalker_portal/misc/logos/320/9826.jpg?67399" tvg-name="PL: TVN MOTO ᴴᴰ" group-title="PL| KANAŁY TVN PLAYER ᴴᴰ",PL: TVN MOTO ᴴᴰ
+http://pro.dynexisis.xyz_684059
+#EXTINF:-1 tvg-id="" tvg-logo="http://photo-tmdb.com/stalker_portal/misc/logos/320/9829.png?55954" tvg-name="PL: TVN PRAWO I ŻYCIE ᴴᴰ" group-title="PL| KANAŁY TVN PLAYER ᴴᴰ",PL: TVN PRAWO I ŻYCIE ᴴᴰ
+http://pro.dynexisis.xyz_684057
+#EXTINF:-1 tvg-id="" tvg-logo="http://photo-tmdb.com/stalker_portal/misc/logos/320/9827.png?19255" tvg-name="PL: TVN RAJSKA MIŁOŚĆ ᴴᴰ" group-title="PL| KANAŁY TVN PLAYER ᴴᴰ",PL: TVN RAJSKA MIŁOŚĆ ᴴᴰ
+http://pro.dynexisis.xyz_684055
+#EXTINF:-1 tvg-id="" tvg-logo="http://photo-tmdb.com/stalker_portal/misc/logos/320/10906.png?65931" tvg-name="PL: TVN REWOLUCJE W KUCHNI ᴴᴰ" group-title="PL| KANAŁY TVN PLAYER ᴴᴰ",PL: TVN REWOLUCJE W KUCHNI ᴴᴰ
+http://pro.dynexisis.xyz_684053
+#EXTINF:-1 tvg-id="" tvg-logo="http://photo-tmdb.com/stalker_portal/misc/logos/320/10905.png?33055" tvg-name="PL: TVN SERIAL O KOBIETACH ᴴᴰ" group-title="PL| KANAŁY TVN PLAYER ᴴᴰ",PL: TVN SERIAL O KOBIETACH ᴴᴰ
+http://pro.dynexisis.xyz_684051
+#EXTINF:-1 tvg-id="" tvg-logo="http://photo-tmdb.com/stalker_portal/misc/logos/320/10904.png?74897" tvg-name="PL: TVN SZKOŁA ŻYCIA ᴴᴰ" group-title="PL| KANAŁY TVN PLAYER ᴴᴰ",PL: TVN SZKOŁA ŻYCIA ᴴᴰ
+http://pro.dynexisis.xyz_684049
