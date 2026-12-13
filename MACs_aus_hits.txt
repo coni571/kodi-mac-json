@@ -1,1 +1,4493 @@
+import re
+import subprocess
+import os, sys, platform
+import threading
+import signal
+import time
+import importlib
+import math
+import shutil
+import json
+import random
+from datetime import datetime
+from urllib.parse import urlparse, parse_qs, urlencode, urlunparse, quote
+from typing import Dict, Tuple, Optional, Any, List, Iterable
+from pathlib import Path
+from pydub import AudioSegment  # neu zugekommen wegen ffprobe und ffmpeg
+##########################################################################################
+# Eventuel müssen die pakete nachinstalliert werden
+# pip install pydub
+# pip install audioop-lts
 
+# 1. Systemweite Prüfung (ob im Windows PATH registriert)
+ffmpeg_installiert = shutil.which("ffmpeg") is not None
+ffprobe_installiert = shutil.which("ffprobe") is not None
+
+# Optionale manuelle Pfade definieren als Backup
+backup_ffmpeg = r"C:\ffmpeg\bin\ffmpeg.exe"
+backup_ffprobe = r"C:\ffmpeg\bin\ffprobe.exe"
+
+# Variable, die am Ende entscheidet, ob wir Pydub nutzen können
+bereit_fuer_pydub = False
+
+if ffmpeg_installiert and ffprobe_installiert:
+    print("✓ FFmpeg und FFprobe sind systemweit installiert.")
+    bereit_fuer_pydub = True
+else:
+    print("ℹ Nicht systemweit gefunden. Kontrolliere manuelle Pfade...")
+    # 2. Pfade kontrollieren, falls systemweit nicht gefunden
+    if os.path.exists(backup_ffmpeg) and os.path.exists(backup_ffprobe):
+        print("✓ Gefunden unter C:\\ffmpeg\\bin\\. Richte Pfade für Pydub ein...")
+        
+        # Pydub die genauen Pfade mitteilen
+        AudioSegment.converter = backup_ffmpeg
+        AudioSegment.ffprobe = backup_ffprobe
+        
+        bereit_fuer_pydub = True
+    else:
+        print("✗ Auch an den manuellen Pfaden nicht gefunden.")
+
+# 3. Haupt-Code ausführen oder überspringen
+if bereit_fuer_pydub:
+    print("Starte Audio-Verarbeitung...")
+    
+    # --- AB HIER IHR PYDUB CODE ---
+    # sound = AudioSegment.from_mp3("datei.mp3")
+    
+else:
+    print("⚠️ FFmpeg/FFprobe fehlen komplett. Audio-Code wird übersprungen.")
+    # Hier läuft Ihr restliches Python-Programm ohne Absturz weiter
+##########################################################################################
+
+import tkinter as tk
+from tkinter import messagebox, Listbox
+
+# ====================================
+# ORDNER ANLEGEN falls nicht vorhanden
+# ====================================
+
+try:
+    from ctypes import windll
+    windll.shcore.SetProcessDpiAwareness(1)
+except Exception:
+    pass
+
+COLOR_BG_DARK = "#1e1e24"
+COLOR_BG_CARD = "#2a2a32"
+COLOR_TEXT_MAIN = "#ffffff"
+COLOR_TEXT_MUTED = "#a0a0aa"
+COLOR_ACCENT_BLUE = "#00BFFF"      # "#3b82f6"
+COLOR_ACCENT_GREEN = "#00D084"     # "#10b981"
+COLOR_ACCENT_ORANGE = "#FFB000"    # "#f59e0b"
+COLOR_BTN_HOVER = "#2563eb"
+
+FONT_FAMILY = "Segoe UI"
+FONT_SIZE_TITLE = 16
+FONT_SIZE_LARGE = 11
+FONT_SIZE_NORMAL = 10
+
+FONT_MAIN_TITLE = (FONT_FAMILY, FONT_SIZE_TITLE, "bold")
+FONT_BOLD = (FONT_FAMILY, FONT_SIZE_LARGE, "bold")
+FONT_STD = (FONT_FAMILY, FONT_SIZE_NORMAL)
+FONT_BTN = (FONT_FAMILY, FONT_SIZE_NORMAL, "bold")
+# ================================================
+# Variablen + ORDNER ANLEGEN falls nicht vorhanden
+# ================================================
+input_file = None
+output_filename2 = ""
+erste_zeile = ""            # <--- HIER ALS DRITTE ZEILE HINZUFÜGEN
+file_path = None            # <--- Hier steht das originale file_path
+file_path_fb = None         # <--- DIESE ZEILE HIER EINFACH NEU EINFÜGEN!
+fb_abfrage_erledigt = False # <--- Und diese Zeile direkt darunter
+
+stop_event = threading.Event()
+def handle_ctrl_c(signum, frame):
+    stop_event.set()
+
+input_path = Path.cwd() / "Mac Lists"; input_path.mkdir(parents=True,exist_ok=True)
+input_path_hits = Path.cwd() / "Hits"; input_path_hits.mkdir(parents=True, exist_ok=True)
+#input_path = Path.cwd() / "Mac Lists"; input_path.mkdir(parents=True, exist_ok=True)
+output_MacCheck1 = Path.cwd() / "Mac Lists" / "MacCheck"; output_MacCheck1.mkdir(parents=True, exist_ok=True)
+output_MacCheck2 = Path.cwd() / "Mac lists" / "MacCheck"; output_MacCheck2.mkdir(parents=True,exist_ok=True)
+output_path_help = Path.cwd(); output_path_help.mkdir(parents=True, exist_ok=True)
+start_datei1_py = "BestTV_m3u_erstellen.py"
+start_datei2_py = "Final Mac - Listen sortieren.py"
+mac_check_json = Path.cwd() / "mac_check_letzte_eingaben.json"
+
+output_path_fb = Path(r"Z:\USB_FB6490\tv_boxen\AnDiJo_L\My deb Server\Listen\Mac Lists")
+exe_path_start1 = Path.cwd() / "PowerScan" / "PowerScan9999.exe"
+exe_path_start2 = Path.cwd() / (r"Piraci Scanner\Pɪʀᴀᴄɪ✪Oғғɪᴄɪᴀʟ✪Sᴄᴀɴᴇʀ✪ᴠ4_add_us_trans.py")
+exe_path_start2.parent.mkdir(parents=True, exist_ok=True)
+#py_path_url_check = Path.cwd() / "0_macCheck_f4a_DEB.pyt" # die Variable muss raus
+py_path_url_check = Path.cwd() / "Hilfe.txt" # die Variable muss raus
+# ================================================
+def mac_check():
+    pass
+# @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+# Hier fängt das "implementierte 0_macCheck_f4a_DEB.py" an
+# @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+
+def load_mac_file():
+    global input_file, output_filename2
+
+    # Zeigt in der Konsole sofort die Datei an, die Sie in der GUI geklickt haben
+    print()
+    print(f"\033[93mAusgewählt aus dem Ordner \033[97m[\033[94mMac Lists\033[0m\033[97m] "
+          f"» \033[32m{output_filename2}\033[97m «\033[0m")
+
+    # Portal-URL direkt aus dem Dateinamen erzeugen (wie im Original)
+    base_url = "http://" + input_file.stem
+    
+    return input_file
+# --------------------------------
+# Anfang Teil 2 
+# Konstanten
+# --------------------------------
+#global file_path # Änderung global gültig
+last_base_url = None
+file_path = None
+USER_AGENT_STB = "Mozilla/5.0 (QtEmbedded; U; Linux; C) AppleWebKit/533.3 (KHTML, like Gecko) MAG250 stbapp ver: 4 rev: 2721 Mobile Safari/533.3"
+NUTZBAR_COUNT = 0
+NICHTNUTZBAR_COUNT = 0
+MAC_REGEX = re.compile(r'(?:[0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}')
+
+def clear_screen():
+    os.system('cls' if os.name == 'nt' else 'clear')
+
+clear_screen()
+
+my_os = platform.system()
+my_os = "Windows" if my_os == "Windows" else "Android"
+print("\nOS system : ", my_os)
+
+#teste ob ffmpeg mit ffprobe vorhanden ist
+if shutil.which("ffprobe") is None:
+    print("\n\n\033[93mffprobe nicht gefunden.\nffmpeg muss installiert sein!\033[0m\nSonst wird das Script falsche Werte ausgeben!")
+    if "com.termux" in sys.prefix.lower():
+        Anleitung_android = ("""
+\nAndroid - Termux:
+
+1. Mit Befehl
+\033[96mpkg install ffmpeg\033[0m
+installieren""")
+        print(Anleitung_android)
+    else:
+        Anleitung_win = ("""
+\nWindows:
+##2##
+1. Download FFmpeg: "ffmpeg-release-essentials.zip"
+von https://www.gyan.dev/ffmpeg/builds/
+Entpacke das Archiv (z.B. C:\ffmpeg\bin)
+
+2. Füge den bin-Ordner zu deinem System-PATH hinzu:
+Rechtsklick auf "Dieser PC" → Eigenschaften
+Erweiterte Systemeinstellungen → Umgebungsvariablen
+Bei "Path" → Bearbeiten → Neu → Pfad zum bin-Ordner einfügen
+
+3. CMD neu starten""")
+        print(Anleitung_win)
+
+    #weiter mit Enter
+    print("\nDrücke \033[96mENTER\033[0m für weiter", end="", flush=True)
+    input()
+
+# Funktion um Module nachzuinstallieren
+def import_or_install(module_name):
+    try:
+        return importlib.import_module(module_name)
+    except ImportError:
+        print(f"'{module_name}' wird installiert...")
+        subprocess.check_call([sys.executable, "-m", "pip", "install", module_name])
+        return importlib.import_module(module_name)
+
+# Aufrufen benötigter Module welche nicht in der Standardbibliothek sind 
+requests = import_or_install("requests")
+
+if my_os == "Windows":
+    colorama = import_or_install("colorama")
+    from colorama import init, Fore, Style
+    init()
+
+def print_colored(text: str, color: str, end: str = "\n") -> None:
+    colors = {
+        "green": "\033[92m",
+        "red": "\033[91m",
+        "blue": "\033[94m",
+        "yellow": "\033[93m",
+        "cyan": "\033[96m",
+        "magenta": "\033[95m"
+    }
+    color_code = colors.get(color.lower(), "\033[0m")
+    print(f"{color_code}{text}\033[0m", end=end, flush=True)
+
+def input_colored(prompt: str, color: str) -> str:
+    colors = {
+        "green": "\033[92m",
+        "red": "\033[91m",
+        "blue": "\033[94m",
+        "yellow": "\033[93m",
+        "cyan": "\033[96m",
+        "magenta": "\033[95m"
+    }
+    color_code = colors.get(color.lower(), "\033[0m")
+    return input(f"{color_code}{prompt}\033[0m")
+
+def get_base_url() -> str:
+    global erste_zeile  # <--- GNAU HIER EINFÜGEN!
+    #print(f"Erste Zeile: {erste_zeile}")
+    #base_url = input_colored(f"Portal Url: {erste_zeile}", "magenta")
+    base_url = erste_zeile # input base url ersetzt durch print 
+    #print_colored(f"\033[93mPortal Url: \033[95m{erste_zeile}\033[0m", "yellow")
+    #time.sleep(2.5)
+    if base_url == "":
+        print_colored("\nKein Portal angegeben – Script wird beendet", "yellow")
+        quit()           
+    
+    # Ergänze http:// falls nicht vorhanden
+    if not base_url.startswith("http"):
+        base_url = "http://" + base_url
+    
+    parsed_url = urlparse(base_url)
+    host = parsed_url.hostname
+    port = parsed_url.port if parsed_url.port else 80
+    return f"http://{host}:{port}"
+
+def normalize_mac(mac):
+    mac = mac.strip().upper()
+    mac = mac.replace("-", ":")
+    return mac
+
+# Tabelle verschiedener User Agenten
+user_agents_list = [
+    'Mozilla/5.0 (iPad; CPU OS 12_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148',
+    'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/99.0.4844.83 Safari/537.36',
+    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/99.0.4844.51 Safari/537.36',
+    'Mozilla/5.0 (X11; U; Linux i686; en-GB; rv:1.7.6) Gecko/20050405 Epiphany/1.6.1 (Ubuntu) (Ubuntu package 1.0.2)',
+    'VU IPTV Player/1.0.0 (Android/10.0; VU-IPTV-Player-Model-A; VU Technologies; armv7l; en-US)',
+    'Mozilla/5.0 (X11; Linux i686; U;rv: 1.7.13) Gecko/20070322 Kazehakase/0.4.4.1',
+    'Mozilla/5.0 (X11; U; Linux 2.4.2-2 i586; en-US; m18) Gecko/20010131 Netscape6/6.01',
+    'Mozilla/5.0 (X11; U; Linux i686; de-AT; rv:1.8.0.2) Gecko/20060309 SeaMonkey/1.0',
+    'Mozilla/5.0 (X11; U; Linux i686; en-US; Nautilus/1.0Final) Gecko/20020408',
+    'Mozilla/5.0 (X11; U; Linux i686; en-US; rv:0.9.3) Gecko/20010801',
+    'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/114.0.0.0 Mobile Safari/537.36',
+    'Mozilla/5.0 (iPhone; CPU iPhone OS 13_3 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/13.0.5 Mobile/15E148 Safari/604.1',
+    'Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:109.0) Gecko/20100101 Firefox/119.0',
+    'Mozilla/5.0 (Android 13; Mobile; rv:109.0) Gecko/119.0 Firefox/119.0',
+    'Mozilla/5.0 (Macintosh; Intel Mac OS X 12_2_1) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/119.0.0.0 Safari/537.36',
+    'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/119.0.0.0 Mobile Safari/537.36 [ip:127.0.0.1:80]',
+    'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/119.0.0.0 Safari/537.36 [ip:127.0.0.1:80]',
+    'Mozilla/5.0 (Linux; Andr0id 10; BRAVIA 4K VH2) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/84.0.4147.125 Safari/537.36 OPR/46.0.2207.0 OMI/4.21.0.273.DIA6.142 HbbTV/1.5.1 (+DRM; Sony; KD-43X81J; PKG6.3628.0454EUA; ; com.sony.HE.G4.4K; ) sony.hbbtv.',
+    'Mozilla/5.0 (X11; FreeBSD; U; Viera; de-DE) AppleWebKit/537.11 (KHTML, like Gecko) Viera/3.10.14 Chrome/23.0.1271.97 Safari/537.11',
+    'Fire OS/8.0 stagefright/1.2 (Linux;Android 11)',
+    'Dalvik/2.1.0 (Linux; U; Android 11; M2101K9G Build/RKQ1.201112.002)',
+    'Dalvik/2.1.0 (Linux; U; Android 14; SM-G996B Build/UP1A.231005.007)',
+    'Mozilla/5.0 (compatible; CloudFlare-AlwaysOnline/1.0; +https://www.cloudflare.com/always-online) AppleWebKit/534.34 (KHTML, like Gecko) MAG200 stbapp ver: 2 rev: 250 Safari/534.34',
+    'Lavf58.20.100',
+    'stagefright/1.2 (Linux;Android 5.0)',
+    'AppleCoreMedia/1.0.0.17C54 (Apple TV; U; CPU OS 13_3 like Mac OS X; de_de)',
+    'Movian/5.0.488 (Linux; 4.4.0-59-generic; x86_64) CE-4300',
+    'Roku/DVP-9.10 (519.10E04154A)',
+    'Dalvik/2.1.0 (Linux; U; Android 9; unifi TV STB Build/PPR1.180610.011)',
+    'MXPlayer/1.13.2 (Linux;Android)',
+    'AppleCoreMedia/1.0.0.15L211 (Apple TV; U; CPU OS 11_3 like Mac OS X; en_us)',
+    'CrKey armv7l 1.5.16041',
+    'Dalvik/2.1.0 (Linux; U; Android 9; ADT-2 Build/PTT5.181126.002)',
+    'Roku4640X/DVP-7.70 (297.70E04154A)',
+    'Mozilla/5.0 (QtEmbedded; U; Linux; C) AppleWebKit/533.3 (KHTML, like Gecko) MAG200 stbapp ver: 6 rev: c8a6f17 Mobile Safari/533.3',
+    'Mozilla/5.0 (compatible; CloudFlare-AlwaysOnline/1.0; +https://www.cloudflare.com/always-online) AppleWebKit/534.34 (KHTML, like Gecko) MAG200 stbapp ver: 2 rev: 250 Safari/534.34',
+    'Mozilla/5.0 (QtEmbedded; U; Linux; C) AppleWebKit/533.3 (KHTML, like Gecko) MAG200 stbapp ver: 2 rev: '+str(
+        random.randint(999, 9999))+' Mobile Safari/533.3',
+    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36',
+    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.77 Safari/537.36',
+    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Firefox/89.0.2',
+    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Yandex/21.6.0.757 Chrome/91.0.4472.124 Safari/537.36',
+    'Mozilla/5.0 (Linux; Android 11; SM-G975F) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.120 Mobile Safari/537.36',
+    'Mozilla/5.0 (X11; Linux x86_64; rv:89.0) Gecko/20100101 Firefox/89.0',
+    'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/119.0.0.0 Mobile Safari/537.36',
+    'Mozilla/5.0 (compatible; CloudFlare-AlwaysOnline/1.0; +http://www.cloudflare.com/always-online)',
+    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.3 Cloudflare/',
+    'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/90.0.4430.72 Safari/537.36 RuxitSynthetic/1.0 v4733660962554755729 t2497289493676473249 ath5ee645e0 altpriv cvcv=2 smf=0',
+    'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/92.0.4515.131 Safari/537.36 RuxitSynthetic/1.0 v7771714704404601127 t1767466739701511137 ath5ee645e0 altpriv cvcv=2 smf=0',
+    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/98.0.4758.102 Safari/537.36 RuxitSynthetic/1.0 v861747217415728694 t6465497452541338825 ath1fb31b7a altpriv cvcv=2 smf=0',
+    'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/90.0.4430.93 Safari/537.36 RuxitSynthetic/1.0 v8213193423415633580 t1275151446570656471 ath2653ab72 altpriv cvcv=2 smf=0',
+    'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/90.0.4430.72 Safari/537.36 RuxitSynthetic/1.0 v2009320957625047638 t5464989352225492596 ath5ee645e0 altpriv cvcv=2 smf=0',
+    'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/98.0.4758.102 Safari/537.36 RuxitSynthetic/1.0 v5502165208 t8051835847380388763 athfa3c3975 altpub cvcv=2 smf=0',
+    'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/98.0.4758.102 Safari/537.36 RuxitSynthetic/1.0 v16946067360 t3603465970957983448 athfa3c3975 altpub cvcv=2 smf=0',
+    'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/97.0.4692.71 Safari/537.36 RuxitSynthetic/1.0 v3030385416276164466 t2730424428714240100 ath5ee645e0 altpriv cvcv=2 smf=0',
+    'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/96.0.4664.110 Safari/537.36 RuxitSynthetic/1.0 v7757080540778426782 t7271642332048547083 ath2653ab72 altpriv cvcv=2 smf=0',
+    'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/90.0.4430.93 Safari/537.36 RuxitSynthetic/1.0 v3338369353697079018 t1449489741997166281 ath4b3726d5 altpriv cvcv=2 smf=0',
+    'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/98.0.4758.102 Safari/537.36 RuxitSynthetic/1.0 v16946103773 t3603465970957983448 athfa3c3975 altpub cvcv=2 smf=0',
+    'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/97.0.4692.99 Safari/537.36 RuxitSynthetic/1.0 v8401392677576500100 t2497289493676473249 ath5ee645e0 altpriv cvcv=2 smf=0',
+    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/98.0.4758.102 Safari/537.36 RuxitSynthetic/1.0 v940321612475978281 t39418013216578466 ath1fb31b7a altpriv cvcv=2 smf=0',
+    'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/98.0.4758.102 Safari/537.36 RuxitSynthetic/1.0 v5502189015 t8051835847380388763 athfa3c3975 altpub cvcv=2 smf=0',
+    'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/90.0.4430.93 Safari/537.36 RuxitSynthetic/1.0 v5930865162840484365 t3528263261712605499 ath259cea6f altpriv cvcv=2 smf=0',
+    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/98.0.4758.102 Safari/537.36 RuxitSynthetic/1.0 v4815373457863487877 t4553224442884356119 ath1fb31b7a altpriv cvcv=2 smf=0',
+    'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/98.0.4758.102 Safari/537.36 RuxitSynthetic/1.0 v763544774673068020 t3528263261712605499 ath259cea6f altpriv cvcv=2 smf=0',
+    'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/90.0.4430.93 Safari/537.36 RuxitSynthetic/1.0 v8636082276347612393 t2180923617775657619 athe94ac249 altpriv cvcv=2 smf=0',
+    'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/98.0.4758.102 Safari/537.36 RuxitSynthetic/1.0 v4859367141743631826 t5464989352225492596 ath5ee645e0 altpriv cvcv=2 smf=0'
+    'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:131.0) Gecko/20100101 Firefox/132.0',
+    #Amazon Fire TV
+    'Mozilla/5.0 (Linux; Android 9; Fire TV Stick 4K) AppleWebKit/537.36 (KHTML, like Gecko) Silk/80.1.1.0',
+    #Apple TV
+    'AppleTV/12.0.0 (Apple TV; 4th generation)',
+    #Android TV
+    'Mozilla/5.0 (Linux; Android 10; Android TV) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/80.0.3987.149 Safari/537.36',
+    #NVIDIA Shield TV
+    'Mozilla/5.0 (Linux; Android 9; NVIDIA Shield TV) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/80.0.3987.149 Safari/537.36',
+    #Xiaomi Mi Box
+    'Mozilla/5.0 (Linux; Android 8.0.0; Mi Box S) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/72.0.3626.121 Safari/537.36',
+    #Samsung Smart TV
+    'Mozilla/5.0 (Linux; Tizen 4.0; SmartTV) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/1.0',
+    #Sony PlayStation
+    'Mozilla/5.0 (PlayStation 4 6.50) AppleWebKit/537.73.14 (KHTML, like Gecko)',
+    #LG Smart TV
+    'Mozilla/5.0 (Linux; WebOS 3.5; SmartTV) AppleWebKit/537.36 (KHTML, like Gecko)'
+    #Samsung Smart TV (Tizen 6.0)
+    'Mozilla/5.0 (SMART-TV; Linux; Tizen 6.0) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/4.0',
+    #Philips Smart TV (Android 9)
+    'Mozilla/5.0 (Linux; Android 9; Philips TV) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/72.0.3626.121 Safari/537.36',
+    USER_AGENT_STB                                                                                                                          
+    ]
+
+def create_session(mac, base_url):
+    s = requests.Session()
+    s.cookies.update({"mac": mac})
+    s.headers.update({
+        "User-Agent": random.choice(user_agents_list),
+        "Referer": f"{base_url}/c/",
+        "Accept": "application/json, text/javascript, */*; q=0.01",
+        "X-Requested-With": "XMLHttpRequest",
+    })
+    return s
+
+def get_token(session, base_url, mac):
+    url = f"{base_url}/portal.php?type=stb&action=handshake&JsHttpRequest=1-xml"
+    try:
+        r = session.get(url, timeout=15)
+        data = get_json_safe(r)
+        token = data.get("js", {}).get("token") or data.get("token")
+        return token if token else None
+    except Exception:
+        return None
+
+def get_json_safe(response: requests.Response) -> dict:
+    text = response.text or ""
+    text = text.strip()
+    
+    # Manche Server senden Header + JSON getrennt durch doppelte newline
+    if "\n\n" in text:
+        text = text.split("\n\n")[-1].strip()
+    
+    # Wenn HTML oder leer, gib leeres dict zurück
+    if not text:
+        return {}
+    if text.startswith("<"):
+        return {}
+    
+    try:
+        return json.loads(text)
+    except Exception:
+        return {}
+
+def sort_lines(filepath):
+    with open(filepath, "r", encoding="utf-8") as f:
+        lines = f.readlines()
+
+    if not lines:
+        return
+
+    # Prüfen, ob die allererste Zeile die Portal-URL ist
+    hat_url_header = lines[0].startswith("http://") or lines[0].startswith("https://")
+    
+    url_header = ""
+    start_index = 0
+    
+    if hat_url_header:
+        url_header = lines[0]  # Speichert die URL-Zeile exakt ab
+        start_index = 1        # Die Sortierung der MACs startet erst ab Zeile 2
+
+    nutzbar_liste = []
+    nicht_nutzbar_liste = []
+    sonstige_zeilen = []
+
+    # Sortiert nur die echten MAC-Zeilen
+    for line in lines[start_index:]:
+        if 'NICHT NUTZBAR' in line:
+            nicht_nutzbar_liste.append(line)
+        elif 'NUTZBAR' in line:
+            nutzbar_liste.append(line)
+        else:
+            sonstige_zeilen.append(line)
+
+    # Baut die Datei neu zusammen: URL-Header bleibt felsenfest auf Platz 1
+    if hat_url_header:
+        sortierte_liste = [url_header] + nutzbar_liste + nicht_nutzbar_liste + sonstige_zeilen
+    else:
+        sortierte_liste = nutzbar_liste + nicht_nutzbar_liste + sonstige_zeilen
+
+    with open(filepath, "w", encoding="utf-8") as f:
+        f.writelines(sortierte_liste)
+
+#--------------------
+#Check Funktionen
+#--------------------
+def find_channel_cmd(
+    session: requests.Session,
+    base_url: str,
+    token: str,
+    mac: str,
+    name_keywords: Iterable[str],
+    tvg_keywords: Iterable[str] = (),
+    timeout: int = 10
+) -> Optional[str]:
+    """
+    Sucht nach einem Channel anhand frei definierbarer Suchkriterien
+    und gibt den rohen CMD-String zurück.
+    """
+
+    url = f"{base_url}/portal.php?type=itv&action=get_all_channels&JsHttpRequest=1-xml"
+    headers = {
+        "Authorization": f"Bearer {token}",
+        "User-Agent": USER_AGENT_STB,
+        "Cookie": f"mac={mac}; stb_lang=en; timezone=Europe/Amsterdam;",
+    }
+
+    name_keywords = [k.lower() for k in name_keywords]
+    tvg_keywords = [k.lower() for k in tvg_keywords]
+
+    try:
+        r = session.get(url, headers=headers, timeout=timeout)
+        data = r.json()
+
+        channels = data.get("js", {}).get("data", []) or data.get("js", [])
+
+        for ch in channels:
+            name = (ch.get("name") or ch.get("title") or "").lower()
+            tvg = (ch.get("tvg_id") or ch.get("xmltv_id") or "").lower()
+
+            if (
+                any(k in name for k in name_keywords) or
+                any(k in tvg for k in tvg_keywords)
+            ):
+                # Primär: raw cmd aus cmds
+                cmds = ch.get("cmds") or []
+                if cmds and isinstance(cmds, list):
+                    cmd_url = cmds[0].get("url")
+                    if cmd_url:
+                        return cmd_url
+
+                # Fallback: cmd aus Channel-ID
+                ch_id = ch.get("id")
+                if ch_id:
+                    return f"http://localhost/ch/{ch_id}_"
+
+        return None
+
+    except Exception:
+        return None
+
+# CREATE_LINK ➤ Echter Stream
+def create_stream_link(
+    session: requests.Session,
+    base_url: str,
+    token: str,
+    mac: str,
+    raw_cmd: str,
+    timeout: int = 10,
+    debug: bool = False
+) -> Optional[str]:
+    """
+    Erstellt den tatsächlichen Stream-Link über die Portal-API.
+    """
+    # Bereinige CMD (entferne ffmpeg prefix falls vorhanden)
+    raw_cmd = raw_cmd.replace("ffmpeg ", "").strip()
+    
+    # WICHTIG: Nicht den gesamten CMD encoden, nur bestimmte Zeichen
+    # Viele Portale erwarten den CMD im "rohen" Format
+    url = (
+        f"{base_url}/portal.php?"
+        f"type=itv&action=create_link"
+        f"&cmd={raw_cmd}"
+        f"&series=&forced_storage=undefined"
+        f"&disable_ad=0&download=0"
+        f"&JsHttpRequest=1-xml"
+    )
+
+    headers = {
+        "Authorization": f"Bearer {token}",
+        "User-Agent": USER_AGENT_STB,
+        "Cookie": f"mac={mac}; stb_lang=en; timezone=Europe/Amsterdam;",
+    }
+
+    try:
+        r = session.get(url, headers=headers, timeout=timeout)
+        
+        data = r.json()
+        
+        # Versuche verschiedene Pfade in der Response
+        cmd = None
+        
+        # Variante 1: data["js"]["cmd"]
+        if "js" in data and isinstance(data["js"], dict):
+            cmd = data["js"].get("cmd")
+        
+        # Variante 2: Direkter "cmd" key
+        if not cmd and "cmd" in data:
+            cmd = data.get("cmd")
+        
+        # Variante 3: Verschachtelt in anderen Strukturen
+        if not cmd and "js" in data and isinstance(data["js"], dict):
+            # Manchmal ist js eine Liste oder hat andere Strukturen
+            js_data = data["js"]
+            if "data" in js_data:
+                cmd = js_data["data"].get("cmd") if isinstance(js_data["data"], dict) else None
+                
+        if not cmd:
+            return None
+            
+        # Bereinige die Antwort
+        stream_url = cmd.replace("ffmpeg ", "").replace("ffrt ", "").strip()
+        
+        # Prüfe ob es eine gültige URL ist
+        if stream_url and (stream_url.startswith("http") or stream_url.startswith("rtmp") or stream_url.startswith("rtsp")):
+            return stream_url
+        
+        return None
+        
+    except json.JSONDecodeError as e:
+        return None
+    except Exception as e:
+        return None
+
+# FFprobe ➤ Stream-Test
+def stream_is_playable_ffprobe(url: str, timeout: int = 8) -> bool:
+    """
+    Testet mit ffprobe ob der Stream abspielbar ist.
+    Gibt True zurück wenn mindestens ein Codec gefunden wurde.
+    """
+    try:
+        # Prüfe ob ffprobe verfügbar ist
+        proc_check = subprocess.run(
+            ["ffprobe", "-version"],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            timeout=2
+        )
+        
+        if proc_check.returncode != 0:
+            print_colored("\nffprobe nicht gefunden - Stream-Test übersprungen", "yellow")
+            return True  # Fallback: Annahme dass Stream funktioniert
+            
+    except (FileNotFoundError, subprocess.TimeoutExpired):
+        print_colored("\nffprobe nicht installiert - Stream-Test übersprungen", "yellow")
+        return True  # Fallback
+    
+    try:
+        proc = subprocess.run(
+            [
+                "ffprobe",
+                "-v", "error",
+                "-print_format", "json",
+                "-show_streams",
+                url
+            ],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+            timeout=timeout,
+            text=True
+        )
+
+        if proc.returncode != 0:
+            return False
+
+        data = json.loads(proc.stdout)
+        streams = data.get("streams", [])
+        
+        # Prüfe ob mindestens ein Stream mit Codec vorhanden ist
+        for s in streams:
+            if s.get("codec_name"):
+                return True
+
+        return False
+        
+    except subprocess.TimeoutExpired:
+        return False
+    except Exception:
+        return False
+
+# Kompletter MAC-Test mit Stream-Validierung
+def test_mac_stream(
+    session: requests.Session,
+    base_url: str,
+    token: str,
+    mac: str,
+    timeout: int = 10,
+    debug: bool = False
+) -> tuple:
+    """
+    Testet ob für eine MAC-Adresse ein funktionierender Stream verfügbar ist.
+    
+    Returns:
+        tuple: (Erfolg, Statusmeldung)
+    """
+    try:
+        #Channel CMD finden - hier ARD
+        raw_cmd = find_channel_cmd(
+            session,
+            base_url,
+            token,
+            mac,
+            name_keywords=["ard", "das erste"], #anpassen für andere Sender
+            tvg_keywords=["ard.de"] #anpassen für andere Sender
+        )
+        if not raw_cmd:
+            return False, 'NICHT NUTZBAR' #Channel nicht gefunden - leer
+
+        #Stream-Link erstellen
+        stream_url = create_stream_link(session, base_url, token, mac, raw_cmd, timeout, debug=debug)
+        if not stream_url:
+            return False, 'NICHT NUTZBAR' #Kein Stream-Link - VPN?
+
+        #Stream mit ffprobe testen
+        if stream_is_playable_ffprobe(stream_url, timeout=8):
+            return True, 'NUTZBAR' #Stream OK
+        else:
+            return False, 'NICHT NUTZBAR' #Kein Stream-Link - VPN?
+            
+    except Exception as e:
+        return False, f"Fehler: {str(e)[:30]}"
+
+def get_subscription_info(#############################################
+    session: requests.Session,
+    base_url: str,
+    token: str,
+    mac: str,
+    timeout: int = 10,
+    choice: str = "2"
+) -> bool:
+  
+    """
+    Holt Subscription-Informationen und testet den Stream.
+    """
+    global NUTZBAR_COUNT, NICHTNUTZBAR_COUNT, file_path, file_path_fb, fb_abfrage_erledigt
+    
+    url_info = f"{base_url}/portal.php?type=account_info&action=get_main_info&JsHttpRequest=1-xml"
+    headers = {
+        "Authorization": f"Bearer {token}",
+        "User-Agent": random.choice(user_agents_list),
+        "Cookie": f"mac={mac}; stb_lang=en; timezone=Europe/Amsterdam;"
+    }
+    
+    try:
+        # Account-Info abrufen
+        res = session.get(url_info, headers=headers, timeout=timeout, allow_redirects=False)
+        if res.status_code != 200: return False
+        data = json.loads(res.text)
+        mac = data['js'].get('mac', 'unknown')
+        expiry = data['js'].get('phone', 'unknown')
+
+        # Stream-Test
+        stream_ok, stream = test_mac_stream(session, base_url, token, mac, timeout)
+        stream_color = "green" if stream_ok else "red"
+
+        # LiveTV-Gruppen abrufen
+        res_tv = session.get(f"{base_url}/portal.php?type=itv&action=get_genres&JsHttpRequest=1-xml", headers=headers, timeout=timeout, allow_redirects=False)
+        has_german_livetv, livetv = False, 'LiveTV [\033[91mx\033[0m] ➤ DE [\033[91mx\033[0m]'
+        if res_tv.status_code == 200:
+            livetv = 'LiveTV [\033[92m✓\033[0m] ➤ DE [\033[91mx\033[0m]'
+            for g in json.loads(res_tv.text).get('js', []):
+                title = g.get('title', '')
+                if re.search(r"(^|\|\s*)DE($|[\s\*\|/\)\]])", title) or any(x in title.lower() for x in ["deutsch", "german", "germany"]):
+                    has_german_livetv = True
+                    break
+
+        # VODs-Gruppen abrufen
+        res_vod = session.get(f"{base_url}/portal.php?type=vod&action=get_categories&JsHttpRequest=1-xml", headers=headers, timeout=timeout, allow_redirects=False)
+        has_german_vod, vod = False, 'VODs   [\033[91mx\033[0m] ➤ DE [\033[91mx\033[0m]'
+        if res_vod.status_code == 200:
+            vod = 'VODs   [\033[92m✓\033[0m] ➤ DE [\033[91mx\033[0m]'
+            for c in json.loads(res_vod.text).get('js', []):
+                title = c.get('title', '')
+                if re.search(r"(^|\|\s*)DE($|[\s\*\|/\)\]])", title) or any(x in title.lower() for x in ["deutsch", "german", "germany"]):
+                    has_german_vod = True
+                    break
+
+        # Serien abrufen
+        res_series = session.get(f"{base_url}/portal.php?type=series&action=get_categories&JsHttpRequest=1-xml", headers=headers, timeout=timeout, allow_redirects=False)
+        has_german_series, series = False, 'Serien [\033[91mx\033[0m] ➤ DE [\033[91mx\033[0m]'
+        if res_series.status_code == 200:
+            series = 'Serien [\033[92m✓\033[0m] ➤ DE [\033[91mx\033[0m]'
+            for c in json.loads(res_series.text).get('js', []):
+                title = c.get('title', '')
+                if re.search(r"(^|\|\s*)DE($|[\s\*\|/\)\]])", title) or any(x in title.lower() for x in ["deutsch", "german", "germany"]):
+                    has_german_series = True
+                    break
+
+        if has_german_livetv: livetv = 'LiveTV [\033[92m✓\033[0m] ➤ DE [\033[92m✓\033[0m]'
+        if has_german_vod: vod = 'VODs   [\033[92m✓\033[0m] ➤ DE [\033[92m✓\033[0m]'
+        if has_german_series: series = 'Serien [\033[92m✓\033[0m] ➤ DE [\033[92m✓\033[0m]'
+
+        # Ausgabe in der Konsole
+        print_colored(f"\n{mac}     \033[0m{expiry:<{30}} \n\033[0m{livetv}\n{vod}\n{series}", f"{stream_color}")
+        
+        # ANSI-Farbcodes entfernen
+        ansi_rm_color = re.compile(r'\x1B\[[0-?]*[ -/]*[@-~]')
+        livetv, vod, series, stream = [ansi_rm_color.sub('', x) for x in [livetv, vod, series, stream]]
+        
+        portalname = base_url.replace('http', '').replace('://', '').replace('/', '_').replace('.', '_').replace(':', '_')
+        current = datetime.now().strftime("%d-%m-%Y")
+        
+        if file_path is None:
+
+            filename_fb = f"mac_Check_{portalname}_{current}.txt"
+
+            if choice == "2":
+
+                # ==========================================
+                # FRITZ!BOX-WEG
+                # UR-DATEI NICHT VERÄNDERN
+                # ==========================================
+
+                maccheck_dir = output_MacCheck2
+
+                os.makedirs(
+                    maccheck_dir,
+                    exist_ok=True
+                )
+
+                file_path = os.path.join(
+                    str(maccheck_dir),
+                    filename_fb
+                )
+
+                file_path_fb = file_path
+
+            else:
+
+                # ==========================================
+                # NORMALER MAC-CHECK
+                # ==========================================
+
+                current_time = datetime.now().strftime(
+                    "%H-%M-%S"
+                )
+
+                filename = (
+                    f"{portalname}_macCheck_"
+                    f"{current}_{current_time}.txt"
+                )
+
+                maccheck_dir = output_MacCheck2
+
+                os.makedirs(
+                    maccheck_dir,
+                    exist_ok=True
+                )
+
+                file_path = os.path.join(
+                    maccheck_dir,
+                    filename
+                )
+
+                file_path_fb = os.path.join(
+                    str(output_path_fb),
+                    filename_fb
+                )
+
+            # ------------------------------------------
+            # FRITZ!BOX-ABFRAGE
+            # ------------------------------------------
+            # Nur bei Auswahl 2 durchführen.
+            # Bei Auswahl 1 komplett überspringen.
+            # ------------------------------------------
+
+            #if choice != "1" and not fb_abfrage_erledigt:
+            if (choice != "1" and not fb_abfrage_erledigt and NUTZBAR_COUNT > 0):
+
+                try:
+
+                    if file_path_fb and os.path.exists(file_path_fb):
+
+                        # ==========================================
+                        # FRITZ!BOX ABFRAGE MIT 8 SEKUNDEN TIMER
+                        # ==========================================
+
+                        fb_dialog = tk.Toplevel()
+                        fb_dialog.title(
+                            "Fritz!Box Datei existiert bereits"
+                        )
+                        fb_dialog.geometry("500x230")
+                        fb_dialog.configure(
+                            bg=COLOR_BG_DARK
+                        )
+
+                        fb_dialog.grab_set()
+                        fb_dialog.lift()
+                        fb_dialog.focus_force()
+
+                        antwort_fb = False
+
+                        tk.Label(
+                            fb_dialog,
+                            text="Fritz!Box Datei existiert bereits",
+                            font=FONT_BTN,
+                            fg=COLOR_TEXT_MAIN,
+                            bg=COLOR_BG_DARK
+                        ).pack(
+                            pady=(20, 10)
+                        )
+
+                        tk.Label(
+                            fb_dialog,
+                            text=(
+                                f"Die Datei '{filename_fb}' existiert schon "
+                                f"auf der Fritz!Box.\n\n"
+                                f"Möchtest du sie überschreiben?"
+                            ),
+                            font=FONT_STD,
+                            fg="white",
+                            bg=COLOR_BG_DARK,
+                            justify="center"
+                        ).pack(
+                            pady=5
+                        )
+
+                        lbl_timer = tk.Label(
+                            fb_dialog,
+                            text="Automatisch Nein in 8 Sekunden",
+                            font=FONT_BOLD,
+                            fg="yellow",
+                            bg=COLOR_BG_DARK
+                        )
+                        lbl_timer.pack(
+                            pady=8
+                        )
+
+                        def fb_antwort(wert):
+
+                            nonlocal antwort_fb
+
+                            antwort_fb = wert
+
+                            try:
+                                fb_dialog.grab_release()
+                                fb_dialog.destroy()
+                            except Exception:
+                                pass
+
+                        def fb_timer(sekunden):
+
+                            if not fb_dialog.winfo_exists():
+                                return
+
+                            if sekunden <= 0:
+
+                                # Automatisch NEIN
+                                fb_antwort(False)
+
+                                return
+
+                            lbl_timer.config(
+                                text=(
+                                    f"Automatisch Nein in "
+                                    f"{sekunden} Sekunden"
+                                )
+                            )
+
+                            fb_dialog.after(
+                                1000,
+                                lambda: fb_timer(
+                                    sekunden - 1
+                                )
+                            )
+
+                        frame_fb_buttons = tk.Frame(
+                            fb_dialog,
+                            bg=COLOR_BG_DARK
+                        )
+                        frame_fb_buttons.pack(
+                            pady=10
+                        )
+
+                        tk.Button(
+                            frame_fb_buttons,
+                            text="[ Ja ]",
+                            font=FONT_BTN,
+                            bg="#059669",
+                            fg="white",
+                            relief="flat",
+                            width=12,
+                            cursor="hand2",
+                            activebackground="#047857",
+                            activeforeground="white",
+                            command=lambda: fb_antwort(True)
+                        ).pack(
+                            side="left",
+                            padx=10
+                        )
+
+                        tk.Button(
+                            frame_fb_buttons,
+                            text="[ Nein ]",
+                            font=FONT_BTN,
+                            bg="#dc2626",
+                            fg="white",
+                            relief="flat",
+                            width=12,
+                            cursor="hand2",
+                            activebackground="#b91c1c",
+                            activeforeground="white",
+                            command=lambda: fb_antwort(False)
+                        ).pack(
+                            side="left",
+                            padx=10
+                        )
+
+                        # Timer starten
+                        fb_dialog.after(
+                            0,
+                            lambda: fb_timer(8)
+                        )
+
+                        # Warten, bis eine Auswahl getroffen wurde
+                        fb_dialog.wait_window()
+
+                        if antwort_fb is False:
+
+                            zaehler_fb = 1
+
+                            while True:
+
+                                filename_fb_neu = (
+                                    f"mac_Check_{portalname}_"
+                                    f"{current}_{zaehler_fb}.txt"
+                                )
+
+                                file_path_fb_test = os.path.join(
+                                    str(output_path_fb),
+                                    filename_fb_neu
+                                )
+
+                                if not os.path.exists(
+                                    file_path_fb_test
+                                ):
+
+                                    file_path_fb = (
+                                        file_path_fb_test
+                                    )
+
+                                    break
+
+                                zaehler_fb += 1
+
+                except Exception:
+
+                    pass
+
+                fb_abfrage_erledigt = True
+
+            # -------------------------------------------------------
+
+            # URL in erste lokale Datei schreiben
+            with open(file_path, "w", encoding="utf-8") as file:
+                file.write(f"{base_url}\n")
+                
+            # ------------------------------------------
+            # URL in Fritz!Box-Datei schreiben
+            # Nur bei Auswahl 2
+            # ------------------------------------------
+
+            if choice != "1":
+
+                try:
+
+                    with open(
+                        file_path_fb,
+                        "w",
+                        encoding="utf-8"
+                    ) as file:
+
+                        file.write(
+                            f"{base_url}\n"
+                        )
+
+                except Exception:
+
+                    pass
+
+        # Zähler aktualisieren
+        if stream == "NUTZBAR": 
+            NUTZBAR_COUNT += 1
+        else: 
+            NICHTNUTZBAR_COUNT += 1          
+  
+        # 1. In die lokale Datei schreiben (Kompletter Text mit Sendern)
+        with open(file_path, "a", encoding="utf-8") as file:
+            file.write(f"{mac}     {expiry:<{30}}   {stream:<{13}} | {livetv} | {vod} | {series}\n")
+            
+        # 2. In die Fritz!Box Datei schreiben (NUR NUTZBAR + NACH DATUM ABGESCHNITTEN)
+        #if stream == "NUTZBAR":
+        if stream == "NUTZBAR" and choice != "2":
+            try:
+                with open(file_path_fb, "a", encoding="utf-8") as file:
+                    file.write(f"{mac}     {expiry:<{30}}   {stream:<{13}}\n")
+            except Exception:
+                pass
+            
+        return True
+    except Exception:
+        return False
+
+#def main(base_url=None, choice="2", mac_input=None) -> str:
+
+def main(
+    base_url=None,
+    choice="2",
+    mac_input=None,
+    output_dir=None
+) -> str:
+ 
+    clear_screen()
+
+    global last_base_url
+    global NUTZBAR_COUNT
+    global NICHTNUTZBAR_COUNT
+    global file_path
+    global file_path_fb
+    global fb_abfrage_erledigt
+
+    # Abbruchsignal für diesen Check zurücksetzen
+    stop_event.clear()
+
+    file_path = None
+    fb_abfrage_erledigt = False
+
+    logo = ("""
+\033[1;30;96m ___________________________________
+
+  █▄ ▄█ ▄▀▄ ▄▀▀ \033[0m▄▀▀\033[96m █▄█ ██▀ ▄▀▀ █▄▀
+  █ ▀ █ █▀█ ▀▄▄ \033[0m▀▄▄\033[96m █ █ █▄▄ ▀▄▄ █ █
+      Phyton Script \033[90mby ®coni\033[0m 🤗
+ ____________________________________
+\033[0m """)
+
+    print(logo)
+
+    try:
+        # ===============
+        # PORTAL
+        # ===============
+
+        if base_url is None:
+            base_url = get_base_url()
+
+        last_base_url = base_url
+
+        print()
+
+        # ================
+        # MAC-CHECK ORDNER
+        # ================
+
+        folder_name = input_path
+        base_path = input_path
+
+        base_path = (
+            os.path.abspath(os.path.dirname(__file__))
+            if '__file__' in globals()
+            else os.getcwd()
+        )
+
+        folder_dir = os.path.join(
+            base_path,
+            folder_name
+        )
+
+        if not os.path.exists(folder_dir):
+            os.makedirs(folder_dir)
+
+        # ====================
+        # MAC-LISTE ERSTELLEN
+        # ====================
+        # choice = "1"
+        # → einzelne MAC aus dem Eingabefeld
+        #
+        # choice = "2"
+        # =========================================
+        # → MAC-Adressen aus der ausgewählten Datei
+        # =========================================
+        mac_list = []
+
+        if choice == "1":
+
+            # --------------------------------------
+            # Eine einzelne MAC-Adresse verwenden
+            # --------------------------------------
+
+            if mac_input:
+                mac_list = [
+                    mac_input.strip().upper()
+                ]
+
+            anzahl = len(mac_list)
+
+        elif choice == "2":
+
+            # --------------------------------------
+            # MAC-Adressen aus der ausgewählten
+            # Datei laden
+            # --------------------------------------
+
+            file_dir = input_file
+
+            print(
+                f"\n\033[93mDatei '\033[32m"
+                f"{output_filename2}"
+                f"\033[93m' wird verarbeitet...\033[0m"
+            )
+
+            with open(
+                file_dir,
+                "r",
+                encoding="utf-8",
+                errors="ignore"
+            ) as f:
+
+                for line in f:
+
+                    matches = MAC_REGEX.findall(line)
+
+                    for mac in matches:
+
+                        mac_list.append(
+                            normalize_mac(mac)
+                        )
+
+            anzahl = len(mac_list)
+
+        else:
+
+            return base_url
+
+        # ======================================
+        # PRÜFEN, OB MAC-ADRESSEN VORHANDEN SIND
+        # ======================================
+
+        if not mac_list:
+
+            print_colored(
+                "\nKeine MAC-Adresse gefunden.",
+                "red"
+            )
+
+            return base_url
+
+        # ===============================
+        # AB HIER BEGINNT DEIN BISHERIGER
+        # CHECK-TEIL
+        # ===============================
+
+        clear_screen()
+        print(logo)
+
+        if choice == "2":
+            check_ordner = output_path_fb
+        else:
+            check_ordner = output_MacCheck2
+
+        print(
+            f"\033[96mCheck-Ordner: "
+            f"\033[0m \033[32m{check_ordner}\033[0m"
+        )
+
+        print(
+            f"\n\033[96mPortal Url:    "
+            f"\033[95m{base_url}\033[0m"
+        )
+
+        print(
+            f"\n\033[96mStarte Check "
+            f"\033[94mBitte warten...\n"
+        )
+
+        time.sleep(1)
+
+        # Abfrage
+        anfrage = 0
+        treffer = 0
+        NUTZBAR_COUNT = 0
+        NICHTNUTZBAR_COUNT = 0
+
+        # xxxx
+        # Prüfen, ob STRG+C gedrückt wurde
+        while anfrage < anzahl:
+
+            if stop_event.is_set():
+                print("\n")
+
+                print_colored(
+                    "Abbruch durch Benutzer.",
+                    "yellow"
+                )
+                print_colored(
+                    "Bereits gespeicherte Ergebnisse bleiben erhalten.",
+                    "green"
+                )
+                break
+
+            mac = mac_list[anfrage]
+
+            session = create_session(
+                mac,
+                base_url
+            )
+
+            token = get_token(
+                session,
+                base_url,
+                mac
+            )
+
+            if not token:
+                anfrage += 1
+                prozent = (
+                    anfrage / anzahl
+                ) * 100
+
+                sys.stdout.write(
+                    f"\r[ {anfrage}/{anzahl}] "
+                    f"({prozent:.1f}%) "
+                    f"Treffer: {treffer} ➤ "
+                    f"[\033[92m✓\033[0m] "
+                    f"{NUTZBAR_COUNT} | "
+                    f"[\033[91mx\033[0m] "
+                    f"{NICHTNUTZBAR_COUNT} "
+                )
+
+                sys.stdout.flush()
+                continue
+
+            if not get_subscription_info(
+                session,
+                base_url,
+                token,
+                mac,
+                timeout=10,
+                choice=choice
+            ):
+                anfrage += 1
+                prozent = (
+                    anfrage / anzahl
+                ) * 100
+
+                sys.stdout.write(
+                    f"\r[ {anfrage}/{anzahl} ] "
+                    f"({prozent:.1f}%) "
+                    f"Treffer: {treffer} ➤ "
+                    f"[\033[92m✓\033[0m] "
+                    f"{NUTZBAR_COUNT} | "
+                    f"[\033[91mx\033[0m] "
+                    f"{NICHTNUTZBAR_COUNT} "
+                )
+
+                sys.stdout.flush()
+                continue
+
+            treffer += 1
+            anfrage += 1
+
+            prozent = (
+                anfrage / anzahl
+            ) * 100
+
+            sys.stdout.write(
+                f"\r[ {anfrage}/{anzahl} ] "
+                f"({prozent:.1f}%) "
+                f"Treffer: {treffer} ➤ "
+                f"[\033[92m✓\033[0m] "
+                f"{NUTZBAR_COUNT} | "
+                f"[\033[91mx\033[0m] "
+                f"{NICHTNUTZBAR_COUNT} "
+            )
+
+            sys.stdout.flush()
+
+       
+        # ================================
+        # NACH DEM ENDE DER WHILE-SCHLEIFE
+        # ================================
+
+
+        # ==========================
+        # CHECK-ERGEBNIS IM TERMINAL
+        # ==========================
+
+        print()
+        print("============================================================")
+
+        if stop_event.is_set():
+
+            print_colored(
+                "                   CHECK ABGEBROCHEN",
+                "yellow"
+            )
+
+        else:
+
+            print_colored(
+                "                   CHECK ERFOLGREICH BEENDET",
+                "green"
+            )
+
+        print("============================================================")
+
+        print(
+            f" Datei:    {output_filename2}"
+        )
+
+        print(
+            f" Ordner:   {check_ordner}"
+
+        )
+
+        print(
+            f" Ergebnis: "
+            f"\033[92m✓ {NUTZBAR_COUNT} NUTZBAR\033[0m | "
+            f"\033[91mx {NICHTNUTZBAR_COUNT} NICHT NUTZBAR\033[0m"
+        )
+
+        if stop_event.is_set():
+
+            print(
+                f" Bereits geprüft: "
+                f"{anfrage} von {anzahl}"
+            )
+
+        print("============================================================")
+        print()
+
+        if choice == "1":
+
+            # --------------------------------------
+            # AUSWAHL 1
+            # Nur die MacCheck-Datei öffnen.
+            # Keine Fritz!Box-Datei öffnen.
+            # --------------------------------------
+
+            maccheck_datei = file_path
+
+            if (
+                maccheck_datei
+                and os.path.exists(maccheck_datei)
+            ):
+
+                # ==========================================
+                # NICHT NUTZBAR
+                # ==========================================
+
+                if NICHTNUTZBAR_COUNT > 0:
+
+                    print_colored(
+                        "MAC ist NICHT NUTZBAR.",
+                        "yellow"
+                    )
+
+                # ==========================================
+                # ERGEBNISDATEI EINMAL IN NOTEPAD ÖFFNEN
+                # ==========================================
+
+                try:
+
+                    subprocess.Popen(
+                        [
+                            "notepad.exe",
+                            str(maccheck_datei)
+                        ]
+                    )
+
+                except Exception as e:
+
+                    fehler = str(e)
+
+                    print(
+                        f"Fehler beim Öffnen der MacCheck-Datei: "
+                        f"{fehler}"
+                    )
+
+            else:
+
+                # --------------------------------------
+                # Keine Ergebnisdatei vorhanden
+                # → z.B. falsche/ungültige MAC
+                # → nichts anzeigen
+                # --------------------------------------
+
+                pass
+
+        else:
+
+            # --------------------------------------
+            # AUSWAHL 2
+            # Bisheriges Verhalten
+            # --------------------------------------
+
+            if treffer > 0 and file_path:
+
+                sort_lines(file_path)
+
+                try:
+
+                    if (
+                        'file_path_fb' in globals()
+                        and file_path_fb
+                        and os.path.exists(file_path_fb)
+                    ):
+
+                        sort_lines(file_path_fb)
+
+                except Exception:
+                    pass
+
+            # --------------------------------------
+            # AUSGANGSDATEI ÖFFNEN
+            # FRITZ!BOX
+            # --------------------------------------
+
+            if (
+                choice == "2"
+                and input_file
+                and os.path.exists(input_file)
+            ):
+
+                try:
+
+                    subprocess.Popen(
+                        [
+                            "notepad.exe",
+                            str(input_file)
+                        ]
+                    )
+
+                except Exception:
+                    pass
+
+            # --------------------------------------
+            # Erste Ergebnisdatei öffnen
+            # --------------------------------------
+
+            if file_path and os.path.exists(file_path):
+
+                try:
+
+                    subprocess.Popen(
+                        [
+                            "notepad.exe",
+                            str(file_path)
+                        ]
+                    )
+
+                except Exception:
+                    pass
+
+            # --------------------------------------
+            # Zweite Ergebnisdatei öffnen
+            # Fritz!Box
+            # --------------------------------------
+
+            try:
+
+                if (
+                    'file_path_fb' in globals()
+                    and file_path_fb
+                    and os.path.exists(file_path_fb)
+                ):
+
+                    subprocess.Popen(
+                        [
+                            "notepad.exe",
+                            str(file_path_fb)
+                        ]
+                    )
+
+            except Exception:
+                pass
+
+        return base_url
+
+    except KeyboardInterrupt:
+
+        print_colored(
+            "\nAbgebrochen durch Benutzer.",
+            "red"
+        )
+
+        return base_url
+
+# §§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§
+# Ende vom 0_extra_macCheck_f4a_DEB.py
+# und Anfang vom Hauptprogramm
+# §§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§
+
+class App:
+    def __init__(self, root):
+
+        self.root = root
+        self.current_folder = input_path_hits
+        self.extract_enabled = True
+
+        root.title("MAC Extractor  by ®coni🤗")
+        root.configure(bg=COLOR_BG_DARK)
+        root.geometry("1000x680")
+
+        root.protocol("WM_DELETE_WINDOW", self.on_close)
+
+        try:
+            root.iconbitmap("mein_programm.ico")
+        except tk.TclError:
+            pass
+
+        frame_header = tk.Frame(
+            root,
+            bg=COLOR_BG_DARK
+        )
+        frame_header.pack(
+            fill="x",
+            padx=25,
+            pady=(20, 10)
+        )
+
+        lbl_big_title = tk.Label(
+            frame_header,
+            text="MAC-EXTRACTOR",
+            font=FONT_MAIN_TITLE,
+            fg=COLOR_TEXT_MAIN,
+            bg=COLOR_BG_DARK
+        )
+        lbl_big_title.pack(side="left")
+
+        lbl_sign_top = tk.Label(
+            frame_header,
+            text="  by ®coni🤗",
+            font=(FONT_FAMILY, 11, "italic"),
+            fg=COLOR_TEXT_MUTED,
+            bg=COLOR_BG_DARK
+        )
+        lbl_sign_top.pack(
+            side="left",
+            padx=5,
+            pady=(4, 0)
+        )
+
+        frame_top = tk.Frame(
+            root,
+            bg=COLOR_BG_CARD,
+            bd=0,
+            highlightthickness=1,
+            highlightbackground="#3f3f46"
+        )
+        frame_top.pack(
+            fill="x",
+            padx=25,
+            pady=10
+        )
+
+        frame_top.columnconfigure(
+            1,
+            weight=1
+        )
+
+        # ===============
+        # EINGABE-ORDNER
+        # ===============
+        lbl_in_text = tk.Label(
+            frame_top,
+            text="Eingabe-Ordner:",
+            font=FONT_BOLD,
+            fg=COLOR_TEXT_MAIN,
+            bg=COLOR_BG_CARD,
+            cursor="hand2"
+        )
+        lbl_in_text.grid(
+            row=0,
+            column=0,
+            sticky="w",
+            padx=20,
+            pady=12
+        )
+
+        self.lbl_in_path = tk.Label(
+            frame_top,
+            text="📁 " + str(input_path_hits),
+            fg=COLOR_ACCENT_BLUE,
+            font=(FONT_FAMILY, 11, "bold"),
+            anchor="w",
+            cursor="hand2",
+            bg="#1e3a5f",
+            padx=8,
+            pady=4
+        )
+        self.lbl_in_path.grid(
+            row=0,
+            column=1,
+            sticky="ew",
+            padx=10,
+            pady=12
+        )
+
+        self.lbl_in_path.bind(
+            "<Button-1>",
+            lambda event: self.show_folder(
+                input_path_hits,
+                True
+            )
+        )
+
+        lbl_in_text.bind(
+            "<Button-1>",
+            lambda event: self.show_folder(
+                input_path_hits,
+                True
+            )
+        )
+
+        frame_in_suffix = tk.Frame(
+            frame_top,
+            bg=COLOR_BG_CARD
+        )
+        frame_in_suffix.grid(
+            row=0,
+            column=2,
+            sticky="w",
+            padx=15,
+            pady=12
+        )
+
+        lbl_in_std = tk.Label(
+            frame_in_suffix,
+            text="gültig für: ",
+            font=FONT_STD,
+            fg=COLOR_TEXT_MUTED,
+            bg=COLOR_BG_CARD
+        )
+        lbl_in_std.pack(side="left")
+
+        lbl_in_bold = tk.Label(
+            frame_in_suffix,
+            text="»PowerScan-Hits«",
+            font=FONT_BOLD,
+            fg=COLOR_TEXT_MAIN,
+            bg=COLOR_BG_CARD
+        )
+        lbl_in_bold.pack(side="left")
+
+        btn_start1 = tk.Button(
+            frame_top,
+            text="Start",
+            font=FONT_BTN,
+            bg=COLOR_ACCENT_BLUE,
+            fg="white",
+            relief="flat",
+            width=8,
+            cursor="hand2",
+            activebackground=COLOR_BTN_HOVER,
+            activeforeground="white"
+        )
+        btn_start1.grid(
+            row=0,
+            column=3,
+            sticky="e",
+            padx=20,
+            pady=12
+        )
+
+        btn_start1.config(
+            command=self.run_exe
+        )
+
+        # =================
+        # AUSGABE-ORDNER 1
+        # =================
+
+        lbl_out_text = tk.Label(
+            frame_top,
+            text="Ausgabe-Ordner 1:",
+            font=FONT_BOLD,
+            fg=COLOR_TEXT_MAIN,
+            bg=COLOR_BG_CARD,
+            cursor="hand2"
+        )
+        lbl_out_text.grid(
+            row=1,
+            column=0,
+            sticky="w",
+            padx=20,
+            pady=12
+        )
+
+        self.lbl_out_path = tk.Label(
+            frame_top,
+            text="📁 " + str(input_path),
+            fg=COLOR_ACCENT_GREEN,
+            font=(FONT_FAMILY, 11, "bold"),
+            anchor="w",
+            cursor="hand2",
+            bg="#14532d",
+            padx=8,
+            pady=4   
+
+        )
+        self.lbl_out_path.grid(
+            row=1,
+            column=1,
+            sticky="ew",
+            padx=10,
+            pady=12
+        )
+
+        self.lbl_out_path.bind(
+            "<Button-1>",
+            lambda event: self.show_folder(
+                input_path,
+                False
+            )
+        )
+
+        lbl_out_text.bind(
+            "<Button-1>",
+            lambda event: self.show_folder(
+                input_path,
+                False
+            )
+        )
+
+        frame_out_suffix = tk.Frame(
+            frame_top,
+            bg=COLOR_BG_CARD
+        )
+        frame_out_suffix.grid(
+            row=1,
+            column=2,
+            sticky="w",
+            padx=15,
+            pady=12
+        )
+
+        lbl_out_std = tk.Label(
+            frame_out_suffix,
+            text="gültig für: ",
+            font=FONT_STD,
+            fg=COLOR_TEXT_MUTED,
+            bg=COLOR_BG_CARD
+        )
+        lbl_out_std.pack(side="left")
+
+        lbl_out_bold = tk.Label(
+            frame_out_suffix,
+            text="»Piraci Scanner«",
+            font=FONT_BOLD,
+            fg=COLOR_TEXT_MAIN,
+            bg=COLOR_BG_CARD
+        )
+        lbl_out_bold.pack(side="left")
+
+        btn_start2 = tk.Button(
+            frame_top,
+            text="Start",
+            font=FONT_BTN,
+            bg=COLOR_ACCENT_GREEN,
+            fg="white",
+            relief="flat",
+            width=8,
+            cursor="hand2",
+            activebackground="#059669",
+            activeforeground="white"
+        )
+        btn_start2.grid(
+            row=1,
+            column=3,
+            sticky="e",
+            padx=20,
+            pady=12
+        )
+
+        btn_start2.config(
+            command=self.run_python
+        )
+
+        # =================
+        # AUSGABE-ORDNER 2
+        # =================
+
+        lbl_fb_text = tk.Label(
+            frame_top,
+            text="Ausgabe-Ordner 2:",
+            font=FONT_BOLD,
+            fg=COLOR_TEXT_MAIN,
+            bg=COLOR_BG_CARD,
+            cursor="hand2"
+        )
+        lbl_fb_text.grid(
+            row=2,
+            column=0,
+            sticky="w",
+            padx=20,
+            pady=12
+        )
+
+        frame_fb_path = tk.Frame(
+            frame_top,
+            bg="#7c2d12"
+        )
+        frame_fb_path.grid(
+            row=2,
+            column=1,
+            columnspan=2,
+            sticky="w",
+            padx=10,
+            pady=12
+        )
+
+        self.lbl_fb_path = tk.Label(
+            frame_fb_path,
+            text="📁 " + str(output_path_fb),
+            fg=COLOR_ACCENT_ORANGE,
+            font=(FONT_FAMILY, 11),
+            anchor="w",
+            cursor="hand2",
+            bg="#7c2d12",
+            padx=8,
+            pady=4
+        )
+        self.lbl_fb_path.pack(
+            side="left"
+        )
+
+        self.lbl_fb_path.bind(
+            "<Button-1>",
+            lambda event: self.show_folder(
+                output_path_fb,
+                False
+            )
+        )
+
+        lbl_fb_text.bind(
+            "<Button-1>",
+            lambda event: self.show_folder(
+                output_path_fb,
+                False
+            )
+        )
+
+        # =================
+        # MAC-CHECK FB
+        # =================
+
+
+        self.btn_mac_check_fb = tk.Button(
+        #btn_mac_check_fb = tk.Button(
+            frame_top,
+            text="MAC-Check FB",
+            command=self.run_fritzbox_check,
+            font=FONT_BTN,
+            bg=COLOR_ACCENT_ORANGE,
+            fg="white",
+            relief="flat",
+            width=12,
+            cursor="hand2",
+            activebackground="#c2410c",
+            activeforeground="white"
+        )
+
+        self.btn_mac_check_fb.grid(
+            row=2,
+            column=3,
+            sticky="e",
+            padx=20,
+            pady=12
+        )
+
+        frame_list_header = tk.Frame(
+            root,
+            bg=COLOR_BG_DARK
+        )
+
+        frame_list_header.pack(
+            fill="x",
+            padx=25,
+            pady=(15, 5)
+        )
+
+        frame_hint = tk.Frame(
+            frame_list_header,
+            bg=COLOR_BG_DARK
+        )
+        frame_hint.pack(
+            side="left",
+            fill="x",
+            expand=True
+        )
+
+        lbl_hint = tk.Label(
+            frame_hint,
+            text="Bitte eine Datei aus der Liste wählen:",
+            font=FONT_BOLD,
+            fg=COLOR_TEXT_MAIN,
+            bg=COLOR_BG_DARK
+        )
+        lbl_hint.pack(side="left")
+
+        self.lbl_current_folder = tk.Label(
+            frame_hint,
+            text=" [Hits]",
+            #font=FONT_STD,
+            font=(FONT_FAMILY, 13, "bold"),
+            fg=COLOR_ACCENT_BLUE,
+            bg=COLOR_BG_DARK
+        )
+        self.lbl_current_folder.pack(
+            side="left",
+            padx=(5, 0)
+        )
+
+        btn_help = tk.Button(
+            frame_list_header,
+            text="Hilfe (TXT)",
+            font=FONT_BTN,
+            fg="white",
+            bg="#4b5563",
+            relief="flat",
+            padx=10,
+            cursor="hand2",
+            activeforeground="white",
+            activebackground="#374151",
+            command=self.open_help
+        )
+        btn_help.pack(side="right")
+###################################################################
+        self.listbox = Listbox(
+            root,
+            width=120,
+            height=14,
+            font=FONT_STD,
+            selectmode=tk.EXTENDED,
+            bg=COLOR_BG_CARD,
+            fg=COLOR_TEXT_MAIN,
+            bd=0,
+            highlightthickness=1,
+            highlightbackground="#3f3f46",
+            selectbackground=COLOR_ACCENT_BLUE,
+            selectforeground="white"
+        )
+        self.listbox.pack(
+            padx=25,
+            pady=5,
+            fill="both",
+            expand=True
+        )
+
+        # ========================
+        # EINMAL AUF DATEI KLICKEN
+        # → MAC-CHECK STARTEN
+        # ========================
+
+        # ========================
+        # DATEI-KLICKS
+        # ========================
+
+        self.listbox.bind(
+            "<ButtonRelease-1>",
+            self.on_mac_file_click
+        )
+
+        self.listbox.bind(
+            "<Double-Button-1>",
+            self.on_mac_file_double_click
+        )
+
+        self.listbox.bind(
+            "<ButtonRelease-3>",
+            self.on_right_click
+        )
+
+        frame_action_bar = tk.Frame(
+            root,
+            bg=COLOR_BG_DARK
+        )
+
+        frame_action_bar.pack(
+            fill="x",
+            padx=25,
+            pady=20
+        )
+
+        btn_refresh = tk.Button(
+            frame_action_bar,
+            text="Aktualisieren",
+            command=self.load,
+            font=FONT_BTN,
+            bg="#3f3f46",
+            fg="white",
+            relief="flat",
+            padx=15,
+            cursor="hand2",
+            activebackground="#52525b"
+        )
+        btn_refresh.pack(side="left")
+
+        # =====================
+        # BESTTV M3U ERSTELLEN
+        # =====================
+
+        btn_besttv_m3u = tk.Button(
+            frame_action_bar,
+            text="BestTV M3U",
+            command=self.run_besttv_m3u,
+            font=FONT_BOLD,
+            bg="#06B6D4",
+            fg="white",
+            relief="flat",
+            width=16,
+            cursor="hand2",
+            activebackground="#0891B2",
+            activeforeground="white"
+        )
+
+        btn_besttv_m3u.pack(
+            side="left",
+            padx=(25, 0)
+        )
+
+        frame_right_btns = tk.Frame(
+            frame_action_bar,
+            bg=COLOR_BG_DARK
+        )
+
+        frame_right_btns.pack(
+            side="right"
+        )
+
+        # =========================
+        # RECHTE BUTTONS
+        # =========================
+
+        self.btn_extract = tk.Button(
+            frame_right_btns,
+            text="MAC-Extrahieren",
+            command=self.run_extract_button,
+            bg=COLOR_ACCENT_BLUE,
+            fg="white",
+            font=FONT_BOLD,
+            width=16,
+            relief="flat",
+            cursor="hand2",
+            activebackground=COLOR_BTN_HOVER,
+            activeforeground="white"
+        )
+        self.btn_extract.pack(
+            side="left",
+            padx=10
+        )
+
+        self.btn_mac_sortierung = tk.Button(
+            frame_right_btns,
+            text="MAC-Sortierung",
+            #command=self.mac_sortierung,          # der alter Stand mit der sortierung der Mac's
+            command=self.run_final_mac_sortieren,  # der neue stand mit der sortierung der aufruf 
+            bg="#f59e0b",
+            fg="white",
+            font=FONT_BOLD,
+            width=16,
+            relief="flat",
+            cursor="hand2",
+            activebackground="#d97706",
+            activeforeground="white"
+        )
+        self.btn_mac_sortierung.pack(
+            side="left",
+            padx=10
+        )
+
+        self.btn_mac_check = tk.Button(
+            frame_right_btns,
+            text="MAC-Check",
+            command=self.run_url_check,
+            bg="#059669",
+            fg="white",
+            font=FONT_BOLD,
+            width=16,
+            relief="flat",
+            cursor="hand2",
+            activebackground="#047857",
+            activeforeground="white"
+        )
+        self.btn_mac_check.pack(
+            side="left",
+            padx=10
+        )
+
+        self.root.after(
+            100,
+            self.load
+        )
+
+        # ==========================================
+        # TERMINAL-FENSTER BEIM START AUSBLENDEN
+        # ==========================================
+        try:
+            import ctypes
+
+            whnd = ctypes.windll.kernel32.GetConsoleWindow()
+
+            if whnd != 0:
+                ctypes.windll.user32.ShowWindow(
+                    whnd,
+                    0
+                )  # 0 = SW_HIDE
+
+        except Exception:
+            pass
+
+    def show_folder(
+        self,
+        folder_path,
+        allow_extract
+    ):
+        self.current_folder = folder_path
+        self.extract_enabled = allow_extract
+
+        if allow_extract:
+            self.btn_extract.config(
+                state=tk.NORMAL,
+                bg=COLOR_ACCENT_BLUE,
+                fg="white",
+                cursor="hand2"
+            )
+        #else:
+            #self.btn_extract.config(
+                #state=tk.DISABLED,
+                #bg="#4b5563",
+                #fg="#a0a0aa",
+                #cursor="arrow"
+            #)
+
+        self.btn_mac_sortierung.config(state="normal")
+        self.btn_mac_check.config(state="normal")
+
+        if folder_path == input_path_hits:
+            self.lbl_current_folder.config(
+                text=" [Hits]",
+                fg=COLOR_ACCENT_BLUE
+            )
+
+            self.btn_mac_sortierung.config(state="disabled")
+            self.btn_mac_check.config(state="disabled")
+
+        elif folder_path == input_path:
+            self.lbl_current_folder.config(
+                text=" [Mac Lists]",
+                fg=COLOR_ACCENT_GREEN
+            )
+
+        elif folder_path == output_MacCheck1:
+            self.lbl_current_folder.config(
+                text=" [MacCheck]",
+                fg=COLOR_ACCENT_ORANGE
+            )
+
+        elif folder_path == output_path_fb:
+            self.lbl_current_folder.config(
+                text=" [Fritz!Box Mac Lists]",
+                fg=COLOR_ACCENT_ORANGE
+            )
+
+        else:
+            self.lbl_current_folder.config(
+                text=f" [{folder_path.name}]",
+                fg=COLOR_TEXT_MAIN
+            )
+
+        self.load()
+
+    def mac_sortierung(self):
+        if self.current_folder != output_MacCheck1:
+            self.show_folder(
+                output_MacCheck1,
+                False
+            )
+            return
+
+        selections = self.listbox.curselection()
+
+        if not selections:
+            messagebox.showwarning(
+                "Hinweis",
+                "Bitte zuerst eine Datei aus der MacCheck-Liste auswählen."
+            )
+            return
+
+        if len(selections) > 1:
+            messagebox.showwarning(
+                "Hinweis",
+                "Bitte nur eine Datei auswählen."
+            )
+            return
+
+        idx = selections[0]
+
+        if idx < 0 or idx >= len(self.files):
+            messagebox.showwarning(
+                "Hinweis",
+                "Die ausgewählte Datei wurde nicht gefunden."
+            )
+            return
+
+        input_file = self.files[idx]
+
+        if not input_file.exists():
+            messagebox.showerror(
+                "Fehler",
+                f"Die ausgewählte Datei wurde nicht gefunden:\n{input_file}"
+            )
+            return
+
+        self.sort_mac_file(input_file)
+##3##
+    def sort_mac_file(self, input_file):
+        # -----------------------------------------
+        # Dateiname bis "_macCheck" auswerten
+        # -----------------------------------------
+        name_before_maccheck = re.match(
+            r"^(.*?)_macCheck(?:_.*)?$",
+            input_file.stem,
+            re.IGNORECASE
+        )
+
+        if not name_before_maccheck:
+            messagebox.showerror(
+                "Fehler",
+                f"Der Dateiname enthält kein '_macCheck':\n\n"
+                f"{input_file.name}"
+            )
+            return
+
+        server_part = name_before_maccheck.group(1)
+
+        # -----------------------------------------
+        # Letzte Zahl vor "_macCheck" = Port
+        # -----------------------------------------
+        port_match = re.search(
+            r"_(\d+)$",
+            server_part
+        )
+
+        if not port_match:
+            messagebox.showerror(
+                "Fehler",
+                f"Im Dateinamen wurde kein Port gefunden:\n\n"
+                f"{input_file.name}"
+            )
+            return
+
+        port = port_match.group(1)
+
+        # Servername ohne Port
+        host_part = server_part[
+            :port_match.start()
+        ]
+
+        # "_" im Servernamen in "." umwandeln
+        host_part = host_part.replace(
+            "_",
+            "."
+        )
+
+        # -----------------------------------------
+        # URL erzeugen
+        # -----------------------------------------
+        current_url = (
+            f"http://{host_part}:{port}"
+        )
+
+        # -----------------------------------------
+        # Ausgabedateiname
+        # -----------------------------------------
+        output_name = (
+            server_part
+            + "_macCheck.txt"
+        )
+###
+        output_file = (
+            input_path
+            / output_name
+        )
+
+        # -----------------------------------------
+        # MAC-Adresse am Anfang der Zeile
+        # -----------------------------------------
+        mac_pattern = re.compile(
+            r"^\s*((?:[0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2})"
+        )
+
+        nutzbare_macs = []
+
+        # -----------------------------------------
+        # Datei lesen
+        # -----------------------------------------
+        try:
+            with open(
+                input_file,
+                "r",
+                encoding="utf-8",
+                errors="ignore"
+            ) as f:
+
+                for line in f:
+                    # NICHT NUTZBAR immer überspringen
+                    if "NICHT NUTZBAR" in line.upper():
+                         continue
+
+                    # Nur NUTZBAR berücksichtigen
+                    if "NUTZBAR" not in line.upper():
+                        continue
+
+                    # MAC-Adresse am Zeilenanfang suchen
+                    mac_match = mac_pattern.search(line)
+
+                    if not mac_match:
+                        continue
+
+                    mac = mac_match.group(1).upper()
+
+                    # Doppelte MAC vermeiden
+                    if mac not in nutzbare_macs:
+                        nutzbare_macs.append(mac)
+
+        except Exception as e:
+            messagebox.showerror(
+                "Fehler",
+                f"Die Datei konnte nicht gelesen werden:\n\n"
+                f"{input_file}\n\n"
+                f"{e}"
+            )
+            return
+
+        # -----------------------------------------
+        # Prüfen, ob MAC-Adressen gefunden wurden
+        # -----------------------------------------
+        if not nutzbare_macs:
+            messagebox.showwarning(
+                "Keine Daten",
+                f"Es wurden keine MAC-Adressen mit "
+                f"NUTZBAR gefunden.\n\n"
+                f"Datei:\n{input_file.name}"
+            )
+            return
+
+        # -----------------------------------------
+        # Ergebnis speichern
+        # -----------------------------------------
+        try:
+            output_MacCheck1.mkdir(
+                parents=True,
+                exist_ok=True
+            )
+
+            with open(
+                output_file,
+                "w",
+                encoding="utf-8"
+            ) as out:
+
+                # URL in erste Zeile
+                out.write(
+                    current_url + "\n"
+                )
+
+                # Nur reine MAC-Adressen
+                for mac in nutzbare_macs:
+                    out.write(
+                        mac + "\n"
+                    )
+
+        except Exception as e:
+            messagebox.showerror(
+                "Fehler beim Speichern",
+                f"Die Datei konnte nicht gespeichert werden:\n\n"
+                f"{output_file}\n\n"
+                f"{e}"
+            )
+            return
+
+        # -----------------------------------------
+        # Dateiliste aktualisieren
+        # -----------------------------------------
+        self.load()
+
+        # -----------------------------------------
+        # Neue Datei markieren
+        # -----------------------------------------
+        for idx, file_path in enumerate(self.files):
+
+            if file_path.name == output_file.name:
+
+                self.listbox.selection_clear(
+                    0,
+                    tk.END
+                )
+
+                self.listbox.selection_set(
+                    idx
+                )
+
+                self.listbox.see(
+                    idx
+                )
+
+                break
+
+        # -----------------------------------------
+        # Erfolgsmeldung
+        # -----------------------------------------
+        messagebox.showinfo(
+            "MAC-Sortierung fertig",
+            f"Die Datei wurde erfolgreich erstellt:\n\n"
+            f"{output_file}\n\n"
+            f"URL:\n"
+            f"{current_url}\n\n"
+            f"Nutzbare MAC-Adressen: "
+            f"{len(nutzbare_macs)}"
+        )
+
+        # -----------------------------------------
+        # Ergebnis in Notepad öffnen
+        # -----------------------------------------
+        try:
+            subprocess.Popen(
+                [
+                    "notepad.exe",
+                    str(output_file)
+                ]
+            )
+
+        except Exception as e:
+            messagebox.showerror(
+                "Fehler",
+                f"Die Datei wurde gespeichert, konnte aber "
+                f"nicht im Notepad geöffnet werden:\n\n"
+                f"{e}"
+            )
+##4##
+    def run_extract_button(self):
+
+        # ===============================
+        # 1. KLICK:
+        # Wenn nicht in "Hits" → Hits öffnen
+        # ===============================
+
+        if self.current_folder != input_path_hits:
+
+            self.show_folder(
+                input_path_hits,
+                True
+            )
+
+            messagebox.showinfo(
+                "MAC-Extrahieren",
+                "Der Ordner wurde auf 'Hits' umgeschaltet.\n\n"
+                "Bitte jetzt eine Datei auswählen und anschließend "
+                "noch einmal auf 'MAC-Extrahieren' klicken."
+            )
+
+            return
+
+        # ============================
+        # 2. KLICK:
+        # Datei aus "Hits" extrahieren
+        # ============================
+
+        selections = self.listbox.curselection()
+
+        if not selections:
+
+            messagebox.showwarning(
+                "MAC-Extrahieren",
+                "Bitte zuerst eine Datei aus 'Hits' auswählen."
+            )
+
+            return
+
+        if len(selections) > 1:
+
+            messagebox.showwarning(
+                "MAC-Extrahieren",
+                "Bitte nur eine Datei auswählen."
+            )
+
+            return
+
+        # Vorhandene Extrahier-Funktion starten
+
+        self.extract()
+
+    def run_exe(self):
+        if exe_path_start1.exists():
+            try:
+                subprocess.Popen(
+                    [
+                        str(exe_path_start1),
+                        str(input_path_hits)
+                    ]
+                )
+            except Exception as e:
+                messagebox.showerror(
+                    "Fehler",
+                    f"EXE konnte nicht gestartet werden:\n{e}"
+                )
+        else:
+            messagebox.showerror(
+                "Fehler",
+                f"Die EXE wurde unter dem angegebenen Pfad nicht gefunden:\n"
+                f"{exe_path_start1}"
+            )
+
+    def run_python(self):
+        if exe_path_start2.exists():
+            try:
+                subprocess.Popen(
+                    [
+                        sys.executable,
+                        str(exe_path_start2),
+                        "Hits"
+                    ],
+                    creationflags=subprocess.CREATE_NEW_CONSOLE
+                )
+            except Exception as e:
+                messagebox.showerror(
+                    "Fehler",
+                    f"Python-Skript konnte nicht gestartet werden:\n{e}"
+                )
+        else:
+            messagebox.showerror(
+                "Fehler",
+                f"Das Python-Skript wurde unter dem angegebenen Pfad nicht gefunden:\n"
+                f"{exe_path_start2}"
+            )
+
+    def run_besttv_m3u(self):
+
+        script_path = Path(__file__).parent / start_datei1_py
+
+        if not script_path.exists():
+
+            messagebox.showerror(
+                "Fehler",
+                f"Datei nicht gefunden:\n\n{script_path}"
+            )
+
+            return
+
+        try:
+
+            subprocess.Popen(
+                [
+                    sys.executable,
+                    str(script_path)
+                ],
+                creationflags=subprocess.CREATE_NEW_CONSOLE
+            )
+
+        except Exception as e:
+
+            messagebox.showerror(
+                "Fehler",
+                f"Start fehlgeschlagen:\n\n{e}"
+            )
+    # §§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§
+    def run_final_mac_sortieren(self):  # hier die neue Function mit dem Aufruf von python
+        script_path = Path(__file__).parent / start_datei2_py
+        if not script_path.exists():
+            messagebox.showerror(
+                "Fehler",
+                f"Datei nicht gefunden:\n\n{script_path}"
+            )
+            return
+        try:
+
+            subprocess.Popen(
+                [
+                    sys.executable,
+                    str(script_path)
+                ]
+            )
+
+        except Exception as e:
+
+            messagebox.showerror(
+                "Fehler",
+                f"Final Mac - Listen sortieren.py konnte nicht gestartet werden:\n\n{e}"
+            )
+    # §§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§
+    def run_url_check(self):
+
+        # MAC-Check FB sperren
+        self.btn_mac_check_fb.config(
+            state="disabled"
+        )
+
+        # ===============================
+        # 1. KLICK:
+        # Erst auf "Mac Lists" umschalten
+        # ===============================
+
+        if self.current_folder != input_path:
+
+            self.show_folder(
+                input_path,
+                False
+            )
+
+            messagebox.showinfo(
+                "MAC-Check",
+                "Der Ordner wurde auf 'Mac Lists' umgeschaltet.\n\n"
+                "Bitte jetzt eine Datei auswählen und anschließend "
+                "noch einmal auf 'MAC-Check' klicken."
+            )
+
+            return
+
+        # ============================
+        # 2. KLICK:
+        # Datei aus "Mac Lists" prüfen
+        # ============================
+
+        selections = self.listbox.curselection()
+
+        if not selections:
+            messagebox.showwarning(
+                "MAC-Check",
+                "Bitte zuerst eine Datei aus 'Mac Lists' auswählen."
+            )
+            return
+
+        if len(selections) > 1:
+            messagebox.showwarning(
+                "MAC-Check",
+                "Bitte nur eine Datei auswählen."
+            )
+            return
+
+        idx = selections[0]
+
+        if idx < 0 or idx >= len(self.files):
+            messagebox.showerror(
+                "MAC-Check",
+                "Die ausgewählte Datei wurde nicht gefunden."
+            )
+            return
+
+        selected_file = self.files[idx]
+
+        if not selected_file.exists():
+            messagebox.showerror(
+                "MAC-Check",
+                f"Die ausgewählte Datei wurde nicht gefunden:\n\n"
+                f"{selected_file}"
+            )
+            return
+
+        # =============================
+        # PORTAL AUS ERSTER ZEILE LESEN
+        # =============================
+
+        try:
+            global erste_zeile
+            global input_file
+            global output_filename2
+
+            with open(
+                selected_file,
+                "r",
+                encoding="utf-8",
+                errors="ignore"
+            ) as f:
+
+                erste_zeile = f.readline().strip()
+
+            # MAC-Adresse aus der ersten Zeile entfernen,
+            # falls dort eine enthalten ist
+            erste_zeile = re.sub(
+                r'([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}.*$',
+                '',
+                erste_zeile
+            ).strip()
+
+            if not erste_zeile:
+                messagebox.showerror(
+                    "MAC-Check",
+                    "In der ausgewählten Datei wurde keine "
+                    "Portal-URL gefunden."
+                )
+                return
+
+            # Globale Variablen setzen
+            input_file = selected_file
+            output_filename2 = selected_file.name
+
+        except Exception as e:
+
+            messagebox.showerror(
+                "MAC-Check",
+                f"Fehler beim Lesen der Datei:\n\n{e}"
+            )
+
+            return
+
+###########################################################################
+        # ===============
+        # MAC-CHECK MENÜ
+        # ===============
+
+        menu = tk.Toplevel(self.root)
+
+        # Hauptfenster minimieren
+        self.root.iconify()
+
+        menu.title("MAC-Check")
+        menu.geometry("430x365")
+        menu.configure(
+            bg=COLOR_BG_DARK
+        )
+
+        menu.grab_set()
+        menu.lift()
+        menu.focus_force()
+
+        # ==========================================
+        # JSON FÜR LETZTE EINGABEN
+        # ==========================================
+
+        # mac_check_json = Path.cwd() / "mac_check_letzte_eingaben.json" die ist oben definiert
+
+        # ===============
+        # ÜBERSCHRIFT
+        # ===============
+
+        tk.Label(
+            menu,
+            text="MAC-CHECK",
+            font=FONT_MAIN_TITLE,
+            fg=COLOR_TEXT_MAIN,
+            bg=COLOR_BG_DARK
+        ).pack(
+            pady=(15, 5)
+        )
+
+        # ===============
+        # PORTAL
+        # ===============
+
+        tk.Label(
+            menu,
+            text=f"Portal: {erste_zeile}",
+            font=FONT_STD,
+            fg=COLOR_ACCENT_BLUE,
+            bg=COLOR_BG_DARK,
+            anchor="w"
+        ).pack(
+            fill="x",
+            padx=25,
+            pady=(0, 8)
+        )
+
+        # ============
+        # PORTAL-URL
+        # ============
+
+        url_frame = tk.Frame(
+            menu,
+            bg=COLOR_BG_DARK
+        )
+
+        url_frame.pack(
+            fill="x",
+            padx=25,
+            pady=(0, 10)
+        )
+
+        tk.Label(
+            url_frame,
+            text="Portal-URL:",
+            font=FONT_BOLD,
+            fg=COLOR_TEXT_MAIN,
+            bg=COLOR_BG_DARK
+        ).pack(
+            side="left"
+        )
+
+        url_entry = tk.Entry(
+            url_frame,
+            font=("Arial", 13, "bold"),
+            bg=COLOR_BG_CARD,
+            fg=COLOR_TEXT_MAIN,
+            insertbackground=COLOR_TEXT_MAIN,
+            relief="flat",
+            width=32
+        )
+
+        url_entry.pack(
+            side="left",
+            padx=(10, 0)
+        )
+
+        # ===========================================
+        # URL AUS DATEI ALS STANDARDWERT
+        # ===========================================
+
+        url_entry.insert(
+            0,
+            erste_zeile
+        )
+
+        # ==============
+        # MAC-ADRESSE
+        # ==============
+
+        mac_frame = tk.Frame(
+            menu,
+            bg=COLOR_BG_DARK
+        )
+
+        mac_frame.pack(
+            fill="x",
+            padx=25,
+            pady=(0, 15)
+        )
+
+        tk.Label(
+            mac_frame,
+            text="MAC-Adresse:",
+            font=FONT_BOLD,
+            fg=COLOR_TEXT_MAIN,
+            bg=COLOR_BG_DARK
+        ).pack(
+            side="left"
+        )
+
+        mac_entry = tk.Entry(
+            mac_frame,
+            font=("Arial", 13, "bold"),
+            bg=COLOR_BG_CARD,
+            fg=COLOR_TEXT_MAIN,
+            insertbackground=COLOR_TEXT_MAIN,
+            relief="flat",
+            width=22
+        )
+
+        mac_entry.pack(
+            side="left",
+            padx=(10, 0)
+        )
+
+        # ==========================================
+        # LETZTE EINGABEN AUS JSON LADEN
+        # ==========================================
+
+        try:
+
+            if mac_check_json.exists():
+
+                with open(
+                    mac_check_json,
+                    "r",
+                    encoding="utf-8"
+                ) as f:
+
+                    letzte_daten = json.load(f)
+
+                letzte_url = letzte_daten.get(
+                    "url",
+                    ""
+                )
+
+                letzte_mac = letzte_daten.get(
+                    "mac",
+                    ""
+                )
+
+                if letzte_url:
+
+                    url_entry.delete(
+                        0,
+                        tk.END
+                    )
+
+                    url_entry.insert(
+                        0,
+                        letzte_url
+                    )
+
+                if letzte_mac:
+
+                    mac_entry.insert(
+                        0,
+                        letzte_mac
+                    )
+
+        except Exception:
+
+            pass
+
+        # ==========================================
+        # LETZTE EINGABEN SPEICHERN
+        # ==========================================
+
+        def letzte_eingaben_speichern(
+            url,
+            mac
+        ):
+
+            try:
+
+                with open(
+                    mac_check_json,
+                    "w",
+                    encoding="utf-8"
+                ) as f:
+
+                    json.dump(
+                        {
+                            "url": url,
+                            "mac": mac
+                        },
+                        f,
+                        indent=4,
+                        ensure_ascii=False
+                    )
+
+            except Exception:
+
+                pass
+
+        # =============
+        # AUSWAHL 1
+        # NEUES PORTAL
+        # =============
+
+        def auswahl_neues_portal():
+
+            url = url_entry.get().strip()
+            mac = mac_entry.get().strip().upper()
+
+            # ==========================================
+            # PORT 80 ERGÄNZEN, FALLS NICHT VORHANDEN
+            # ==========================================
+
+            if url and not re.search(
+                r":\d+(?:/|$)",
+                url
+            ):
+
+                url = url.rstrip("/") + ":80"
+
+            # --------------------------------------
+            # URL prüfen
+            # --------------------------------------
+
+            if not url:
+
+                messagebox.showwarning(
+                    "Portal-URL",
+                    "Bitte zuerst eine Portal-URL eingeben.",
+                    parent=menu
+                )
+
+                url_entry.focus_set()
+
+                return
+
+            # --------------------------------------
+            # MAC prüfen
+            # --------------------------------------
+
+            if not mac:
+
+                messagebox.showwarning(
+                    "MAC-Adresse",
+                    "Bitte zuerst eine MAC-Adresse eingeben.",
+                    parent=menu
+                )
+
+                mac_entry.focus_set()
+
+                return
+
+            # --------------------------------------
+            # MAC-Format prüfen
+            # --------------------------------------
+
+            if not re.fullmatch(
+                r'(?:[0-9A-F]{2}:){5}[0-9A-F]{2}',
+                mac
+            ):
+
+                messagebox.showwarning(
+                    "MAC-Adresse",
+                    "Bitte eine gültige MAC-Adresse eingeben.\n\n"
+                    "Beispiel:\n"
+                    "AA:BB:CC:DD:EE:FF",
+                    parent=menu
+                )
+
+                mac_entry.focus_set()
+
+                return
+
+            # --------------------------------------
+            # LETZTE EINGABEN SPEICHERN
+            # --------------------------------------
+
+            letzte_eingaben_speichern(
+                url,
+                mac
+            )
+
+            # --------------------------------------
+            # NEUES PORTAL + MAC STARTEN
+            # --------------------------------------
+
+            self.mac_check_start(
+                "1",
+                mac,
+                url,
+                output_MacCheck2
+            )
+
+        # =================
+        # AUSWAHL 2
+        # MAC DURCH EINGABE
+        # =================
+
+        def auswahl_mac_eingabe():
+
+            url = url_entry.get().strip()
+            mac = mac_entry.get().strip().upper()
+
+            # ===========================================
+            # PORT 80 ERGÄNZEN, FALLS KEIN PORT VORHANDEN
+            # ===========================================
+
+            if url and not re.search(
+                r":\d+(?:/|$)",
+                url
+            ):
+
+                url = url.rstrip("/") + ":80"
+
+            # --------------------------------------
+            # URL prüfen
+            # --------------------------------------
+
+            if not url:
+
+                messagebox.showwarning(
+                    "Portal-URL",
+                    "Bitte zuerst eine Portal-URL eingeben.",
+                    parent=menu
+                )
+
+                url_entry.focus_set()
+
+                return
+
+            # --------------------------------------
+            # MAC prüfen
+            # --------------------------------------
+
+            if not mac:
+
+                messagebox.showwarning(
+                    "MAC-Adresse",
+                    "Bitte zuerst eine MAC-Adresse eingeben.",
+                    parent=menu
+                )
+
+                mac_entry.focus_set()
+
+                return
+
+            # --------------------------------------
+            # MAC-Format prüfen
+            # --------------------------------------
+
+            if not re.fullmatch(
+                r'(?:[0-9A-F]{2}:){5}[0-9A-F]{2}',
+                mac
+            ):
+
+                messagebox.showwarning(
+                    "MAC-Adresse",
+                    "Bitte eine gültige MAC-Adresse eingeben.\n\n"
+                    "Beispiel:\n"
+                    "AA:BB:CC:DD:EE:FF",
+                    parent=menu
+                )
+
+                mac_entry.focus_set()
+
+                return
+
+            # --------------------------------------
+            # LETZTE EINGABEN SPEICHERN
+            # --------------------------------------
+
+            letzte_eingaben_speichern(
+                url,
+                mac
+            )
+
+            # --------------------------------------
+            # URL + MAC STARTEN
+            # --------------------------------------
+
+            self.mac_check_start(
+                "1",
+                mac,
+                url,
+                output_MacCheck2
+            )
+
+        # ===============
+        # AUSWAHL 3
+        # MAC NACH LISTE
+        # ===============
+
+        def auswahl_mac_liste():
+
+            # ==========================================
+            # LETZTE EINGABEN LÖSCHEN
+            # ==========================================
+
+            try:
+
+                if mac_check_json.exists():
+
+                    mac_check_json.unlink()
+
+            except Exception:
+
+                pass
+
+            # Eingabefelder leeren
+            url_entry.delete(
+                0,
+                tk.END
+            )
+
+            mac_entry.delete(
+                0,
+                tk.END
+            )
+
+            menu.destroy()
+
+            self.mac_check_start(
+                "2",
+                output_dir=output_path_fb
+            )
+
+        # ===============
+        # AUSWAHL 4
+        # ZURÜCK
+        # ===============
+
+        def auswahl_zurueck():
+
+            menu.destroy()
+
+            self.root.deiconify()
+            self.root.lift()
+            self.root.focus_force()
+
+        # ===============
+        # AUSWAHL 0
+        # BEENDEN
+        # ===============
+
+        def auswahl_beenden():
+
+            menu.destroy()
+
+            self.on_close()
+
+        # ===============
+        # MENÜ
+        # ===============
+
+        menu_buttons = tk.Frame(
+            menu,
+            bg=COLOR_BG_DARK
+        )
+
+        menu_buttons.pack(
+            fill="x",
+            padx=25
+        )
+
+        # ===============
+        # 1. NEUES PORTAL
+        # ===============
+
+        tk.Button(
+            menu_buttons,
+            text="[ 1. Neues Portal ]",
+            font=("Arial", 10, "bold"),
+            bg="#06B6D4",
+            fg="white",
+            relief="flat",
+            width=27,
+            anchor="w",
+            cursor="hand2",
+            activebackground=COLOR_BTN_HOVER,
+            activeforeground="white",
+            command=auswahl_neues_portal
+        ).pack(
+            fill="x",
+            pady=2
+        )
+
+        # ====================
+        # 2. MAC DURCH EINGABE
+        # ====================
+
+        tk.Button(
+            menu_buttons,
+            text="[ 2. Mac durch Eingabe ]",
+            font=("Arial", 10, "bold"),
+            bg=COLOR_ACCENT_BLUE,
+            fg="white",
+            relief="flat",
+            width=27,
+            anchor="w",
+            cursor="hand2",
+            activebackground=COLOR_BTN_HOVER,
+            activeforeground="white",
+            command=auswahl_mac_eingabe
+        ).pack(
+            fill="x",
+            pady=2
+        )
+
+        # =================
+        # 3. MAC NACH LISTE
+        # =================
+
+        frame_mac_liste = tk.Frame(
+            menu_buttons,
+            bg=COLOR_BG_DARK
+        )
+
+        frame_mac_liste.pack(
+            fill="x",
+            pady=2
+        )
+
+        tk.Button(
+            frame_mac_liste,
+            text="[ 3. Mac nach Liste ]",
+            font=("Arial", 11, "bold"),
+            bg=COLOR_ACCENT_GREEN,
+            fg="yellow",
+            relief="flat",
+            width=27,
+            anchor="w",
+            cursor="hand2",
+            activebackground="#047857",
+            activeforeground="yellow",
+            command=auswahl_mac_liste
+        ).pack(
+            fill="x"
+        )
+
+        tk.Label(
+            frame_mac_liste,
+            text="◀",
+            font=("Arial", 16, "bold"),
+            bg=COLOR_BG_DARK,
+            fg="#ff00ff"
+        ).place(
+            relx=1.0,
+            rely=0.5,
+            anchor="e",
+            x=25
+        )
+
+        # ===============
+        # 4. ZURÜCK
+        # ===============
+
+        tk.Button(
+            menu_buttons,
+            text="[ 4. Zurück ]",
+            font=("Arial", 10, "bold"),
+            bg="#4b5563",
+            fg="white",
+            relief="flat",
+            width=27,
+            anchor="w",
+            cursor="hand2",
+            activebackground="#374151",
+            activeforeground="white",
+            command=auswahl_zurueck
+        ).pack(
+            fill="x",
+            pady=2
+        )
+
+        # ===============
+        # 0. BEENDEN
+        # ===============
+
+        tk.Button(
+            menu_buttons,
+            text="[ 0. Beenden ]",
+            font=("Arial", 10, "bold"),
+            bg="#dc2626",
+            fg="white",
+            relief="flat",
+            width=27,
+            anchor="w",
+            cursor="hand2",
+            activebackground="#b91c1c",
+            activeforeground="white",
+            command=auswahl_beenden
+        ).pack(
+            fill="x",
+            pady=2
+        )
+
+        # ===================
+        # Cursor ins URL-Feld
+        # ===================
+
+        url_entry.focus_set()
+
+        # =================================
+        # Cursor direkt ins MAC-Feld setzen
+        # =================================
+
+        mac_entry.focus_set()
+############################################################################
+    def run_fritzbox_check(self):
+
+        # Normalen MAC-Check sperren
+        self.btn_mac_check.config(
+            state="disabled"
+        )
+
+        # ===============================
+        # 1. KLICK:
+        # Erst auf "Fritz!Box" umschalten
+        # ===============================
+
+        if self.current_folder != output_path_fb:
+
+            self.show_folder(
+                output_path_fb,
+                False
+            )
+
+            self.btn_mac_check.config(
+                state="disabled"
+            )
+
+            messagebox.showinfo(
+                "MAC-Check FB",
+                "Der Ordner wurde auf 'Fritz!Box' umgeschaltet.\n\n"
+                "Bitte jetzt eine Datei auswählen und anschließend "
+                "noch einmal auf 'MAC-Check FB' klicken."
+            )
+
+            return
+
+        # ============================
+        # 2. KLICK:
+        # Datei aus Fritz!Box prüfen
+        # ============================
+
+        selections = self.listbox.curselection()
+
+        if not selections:
+            messagebox.showwarning(
+                "MAC-Check FB",
+                "Bitte zuerst eine Datei aus 'Fritz!Box' auswählen."
+            )
+            return
+
+        if len(selections) > 1:
+            messagebox.showwarning(
+                "MAC-Check FB",
+                "Bitte nur eine Datei auswählen."
+            )
+            return
+
+        idx = selections[0]
+
+        if idx < 0 or idx >= len(self.files):
+            messagebox.showerror(
+                "MAC-Check FB",
+                "Die ausgewählte Datei wurde nicht gefunden."
+            )
+            return
+
+        selected_file = self.files[idx]
+
+        if not selected_file.exists():
+            messagebox.showerror(
+                "MAC-Check FB",
+                f"Die ausgewählte Datei wurde nicht gefunden:\n\n"
+                f"{selected_file}"
+            )
+            return
+
+        # =============================
+        # PORTAL AUS ERSTER ZEILE LESEN
+        # =============================
+
+        try:
+
+            global erste_zeile
+            global input_file
+            global output_filename2
+
+            with open(
+                selected_file,
+                "r",
+                encoding="utf-8",
+                errors="ignore"
+            ) as f:
+
+                erste_zeile = f.readline().strip()
+
+            # MAC-Adresse aus der ersten Zeile entfernen,
+            # falls dort eine enthalten ist
+            erste_zeile = re.sub(
+                r'([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}.*$',
+                '',
+                erste_zeile
+            ).strip()
+
+            if not erste_zeile:
+                messagebox.showerror(
+                    "MAC-Check FB",
+                    "In der ausgewählten Datei wurde keine "
+                    "Portal-URL gefunden."
+                )
+                return
+
+            # Ausgewählte Fritz!Box-Datei verwenden
+            input_file = selected_file
+            output_filename2 = selected_file.name
+
+        except Exception as e:
+
+            messagebox.showerror(
+                "MAC-Check FB",
+                f"Fehler beim Lesen der Datei:\n\n{e}"
+            )
+
+            return
+
+        # ==========================================
+        # DIREKT WIE MENÜPUNKT 3
+        # KEIN AUSWAHLMENÜ ÖFFNEN
+        # ==========================================
+
+        self.mac_check_start(
+            "2",
+            output_dir=output_path_fb
+        )
+
+    #def mac_check_start(self, choice):
+    #def mac_check_start(self, choice, mac_input=None):
+    #def mac_check_start(self, choice, mac_input=None, url_input=None):
+
+    def mac_check_start(
+        self,
+        choice,
+        mac_input=None,
+        url_input=None,
+        output_dir=None
+    ):
+
+        try:
+            global erste_zeile, input_file, output_filename2
+            global stop_event
+
+            # ------------------------------------------
+            # Neues MAC-Check-Signal zurücksetzen
+            # ------------------------------------------
+
+            stop_event.clear()
+
+            # Portal-URL aus der bereits ausgewählten Datei verwenden
+            # ------------------------------------------
+            # Portal-URL bestimmen
+            # ------------------------------------------
+
+            if url_input:
+                base_url = url_input.strip()
+            else:
+                base_url = erste_zeile
+
+            if not base_url:
+                messagebox.showerror(
+                    "MAC-Check",
+                    "Keine Portal-URL gefunden."
+                )
+                return
+            # ------------------------------------------
+            # ABSTAND / ABRECHEN-FENSTER
+            # ------------------------------------------
+
+            abbruch_fenster = tk.Toplevel(self.root)
+
+            abbruch_fenster.withdraw()
+
+            abbruch_fenster.title("MAC-Check")
+            abbruch_fenster.geometry("350x150")
+            abbruch_fenster.configure(
+                bg=COLOR_BG_DARK
+            )
+
+            def fenster_anzeigen():
+
+                if not abbruch_fenster.winfo_exists():
+                    return
+
+                abbruch_fenster.deiconify()
+                abbruch_fenster.grab_set()
+                abbruch_fenster.lift()
+                abbruch_fenster.focus_force()
+
+            abbruch_fenster.after(
+                4000,
+                fenster_anzeigen
+            )
+
+            tk.Label(
+                abbruch_fenster,
+                text="MAC-Check läuft...",
+                font=FONT_STD,
+                bg=COLOR_BG_DARK,
+                fg="white"
+            ).pack(
+                pady=(20, 10)
+            )
+
+            tk.Label(
+                abbruch_fenster,
+                text="Bitte bis zu Ende warten oder Abbruch wählen.",
+                font=FONT_STD,
+                bg=COLOR_BG_DARK,
+                fg="white"
+            ).pack(
+                pady=5
+            )
+
+            def abbruch_check():
+
+                global stop_event
+
+                stop_event.set()
+
+                btn_abbrechen.config(
+                    state="disabled",
+                    text="[ Abbruch wird durchgeführt... ]"
+                )
+
+            btn_abbrechen = tk.Button(
+                abbruch_fenster,
+                text="[ Abbrechen ]",
+                font=FONT_BTN,
+                bg="#dc2626",
+                fg="white",
+                relief="flat",
+                width=27,
+                cursor="hand2",
+                activebackground="#b91c1c",
+                activeforeground="white",
+                command=abbruch_check
+            )
+
+            btn_abbrechen.pack(
+                pady=10
+            )
+
+            def abbruch_check():
+
+                global stop_event
+
+                stop_event.set()
+
+                btn_abbrechen.config(
+                    state="disabled",
+                    text="[ Abbruch wird durchgeführt... ]"
+                )
+
+            btn_abbrechen = tk.Button(
+                abbruch_fenster,
+                text="[ Abbrechen ]",
+                font=FONT_BTN,
+                bg="#dc2626",
+                fg="white",
+                relief="flat",
+                width=27,
+                cursor="hand2",
+                activebackground="#b91c1c",
+                activeforeground="white",
+                command=abbruch_check
+            )
+
+            btn_abbrechen.pack(
+                pady=10
+            )
+
+            # ------------------------------------------
+            # MAC-CHECK IM HINTERGRUND STARTEN
+            # ------------------------------------------
+
+            def run_and_auto_sort():
+
+                try:
+
+                    #main(base_url)
+                    main(
+                        base_url,
+                        choice=choice,
+                        mac_input=mac_input,
+                        output_dir=output_dir
+                    )
+
+                except Exception as e:
+
+                    fehler_text = str(e)
+
+                    self.root.after(
+                        0,
+                        lambda fehler=fehler_text:
+                        messagebox.showerror(
+                            "MAC-Check",
+                            f"Fehler beim MAC-Check:\n\n{fehler}"
+                        )
+                    )
+
+                finally:
+
+                    def check_fertig():
+
+                        try:
+                            abbruch_fenster.grab_release()
+                            abbruch_fenster.destroy()
+                        except Exception:
+                            pass
+
+                        self.load()
+
+                        self.btn_mac_check.config(
+                            state="normal"
+                        )
+
+                        self.btn_mac_check_fb.config(
+                            state="normal"
+                        )
+
+                        if stop_event.is_set():
+
+                            abbruch_menu = tk.Toplevel(
+                                self.root
+                            )
+
+                            abbruch_menu.title(
+                                "MAC-Check"
+                            )
+
+                            abbruch_menu.geometry(
+                                "430x220"
+                            )
+
+                            abbruch_menu.configure(
+                                bg=COLOR_BG_DARK
+                            )
+
+                            abbruch_menu.grab_set()
+                            abbruch_menu.lift()
+                            abbruch_menu.focus_force()
+
+                            tk.Label(
+                                abbruch_menu,
+                                text="ABBRUCH DURCH BENUTZER",
+                                font=FONT_BTN,
+                                bg=COLOR_BG_DARK,
+                                fg="yellow"
+                            ).pack(
+                                pady=(30, 15)
+                            )
+
+                            tk.Label(
+                                abbruch_menu,
+                                text=(
+                                    "Der MAC-Check wurde abgebrochen.\n\n"
+                                    "Bereits gespeicherte Ergebnisse "
+                                    "bleiben erhalten."
+                                ),
+                                font=FONT_STD,
+                                bg=COLOR_BG_DARK,
+                                fg="white",
+                                justify="center"
+                            ).pack(
+                                pady=5
+                            )
+
+                            def abbruch_zurueck():
+
+                                abbruch_menu.grab_release()
+                                abbruch_menu.destroy()
+
+                                self.btn_mac_check.config(
+                                    state="normal"
+                                )
+
+                                self.btn_mac_check_fb.config(
+                                    state="normal"
+                                )
+
+                                self.root.deiconify()
+                                self.root.lift()
+                                self.root.focus_force()
+
+                            tk.Button(
+                                abbruch_menu,
+                                text="[ Zurück ]",
+                                font=FONT_BTN,
+                                bg="#4b5563",
+                                fg="white",
+                                relief="flat",
+                                width=27,
+                                cursor="hand2",
+                                activebackground="#374151",
+                                activeforeground="white",
+                                command=abbruch_zurueck
+                            ).pack(
+                                pady=20
+                            )
+
+                        else:
+
+                            fertig_menu = tk.Toplevel(
+                                self.root
+                            )
+
+                            fertig_menu.title(
+                                "MAC-Check"
+                            )
+
+                            fertig_menu.geometry(
+                                "430x220"
+                            )
+
+                            fertig_menu.configure(
+                                bg=COLOR_BG_DARK
+                            )
+
+                            fertig_menu.grab_set()
+                            fertig_menu.lift()
+                            fertig_menu.focus_force()
+
+                            tk.Label(
+                                fertig_menu,
+                                text="MAC-CHECK BEENDET",
+                                font=FONT_BTN,
+                                bg=COLOR_BG_DARK,
+                                fg="yellow"
+                            ).pack(
+                                pady=(30, 15)
+                            )
+
+                            tk.Label(
+                                fertig_menu,
+                                text=(
+                                    "Der MAC-Check wurde erfolgreich beendet.\n\n"
+                                    "Die Ergebnisse wurden gespeichert."
+                                ),
+                                font=FONT_STD,
+                                bg=COLOR_BG_DARK,
+                                fg="white",
+                                justify="center"
+                            ).pack(
+                                pady=5
+                            )
+
+                            def fertig_zurueck():
+
+                                fertig_menu.grab_release()
+                                fertig_menu.destroy()
+
+                                self.btn_mac_check.config(
+                                    state="normal"
+                                )
+
+                                self.btn_mac_check_fb.config(
+                                    state="normal"
+                                )
+
+                                self.root.deiconify()
+                                self.root.lift()
+                                self.root.focus_force()
+
+                            tk.Button(
+                                fertig_menu,
+                                text="[ Zurück ]",
+                                font=FONT_BTN,
+                                bg="#4b5563",
+                                fg="white",
+                                relief="flat",
+                                width=27,
+                                cursor="hand2",
+                                activebackground="#374151",
+                                activeforeground="white",
+                                command=fertig_zurueck
+                            ).pack(
+                                pady=20
+                            )
+
+                    self.root.after(
+                        0,
+                        check_fertig
+                    )
+
+            import ctypes
+
+            whnd = ctypes.windll.kernel32.GetConsoleWindow()
+
+            if whnd != 0:
+                ctypes.windll.user32.ShowWindow(
+                    whnd,
+                    9
+                )  # 9 = SW_RESTORE
+
+            thread = threading.Thread(
+                target=run_and_auto_sort,
+                daemon=True
+            )
+
+            thread.start()
+
+        except Exception as e:
+
+            messagebox.showerror(
+                "MAC-Check",
+                f"Fehler beim Start des MAC-Checks:\n\n{e}"
+            )
+###############################################################
+
+    def open_help(self):
+        help_file = output_path_help / "hilfe.txt"
+
+        if help_file.exists():
+            try:
+                os.startfile(help_file)
+            except Exception as e:
+                messagebox.showerror(
+                    "Fehler",
+                    f"Datei konnte nicht geöffnet werden:\n{e}"
+                )
+        else:
+            messagebox.showinfo(
+                "Hinweis",
+                f"Die Datei 'hilfe.txt' wurde im Hilfe-Ordner nicht gefunden:\n"
+                f"{output_path_help}"
+            )
+
+    def terminal_in_vordergrund(self):
+        try:
+            import ctypes
+
+            hwnd = ctypes.windll.kernel32.GetConsoleWindow()
+
+            if hwnd:
+                ctypes.windll.user32.ShowWindow(
+                    hwnd,
+                    5
+                )
+
+                ctypes.windll.user32.SetForegroundWindow(
+                    hwnd
+                )
+
+        except Exception:
+            pass
+
+    def load(self):
+        if not self.current_folder.exists():
+            self.files = []
+            self.listbox.delete(0, tk.END)
+            return
+
+        try:
+            raw_files = [
+                f
+                for f in self.current_folder.glob("*.txt")
+                if f.name.lower() != "hilfe.txt"
+            ]
+
+            self.files = sorted(
+                raw_files,
+                key=lambda f: f.stat().st_mtime,
+                reverse=True
+            )
+
+        except Exception as e:
+            self.files = []
+            self.listbox.delete(0, tk.END)
+
+            messagebox.showerror(
+                "Fehler",
+                f"Der Ordner konnte nicht gelesen werden:\n"
+                f"{self.current_folder}\n\n{e}"
+            )
+            return
+
+        self.listbox.delete(0, tk.END)
+
+        for f in self.files:
+            self.listbox.insert(
+                tk.END,
+                f.name
+            )
+
+        if self.listbox.size() > 0:
+            self.listbox.itemconfig(
+                0,
+                fg=COLOR_ACCENT_GREEN
+            )
+
+    def on_mac_file_click(self, event):
+
+        selection = self.listbox.curselection()
+
+        if not selection:
+            return
+
+        # ==========================================
+        # 1. KLICK:
+        # Nur Datei auswählen
+        # ==========================================
+
+        return
+
+
+    def on_mac_file_double_click(self, event):
+
+        selection = self.listbox.curselection()
+
+        if not selection:
+            return
+
+        # ==========================================
+        # HITS:
+        # Doppelklick → MAC-Extrahieren
+        # ==========================================
+
+        if self.current_folder == input_path_hits:
+
+            self.extract()
+            return
+
+        # ==========================================
+        # MAC LISTS:
+        # Doppelklick → MAC-Check
+        # ==========================================
+
+        if self.current_folder == input_path:
+
+            self.run_url_check()
+            return
+
+
+        # ==========================================
+        # FRITZ!BOX:
+        # Doppelklick → MAC-Check FB
+        # ==========================================
+
+        if self.current_folder == output_path_fb:
+
+            self.run_fritzbox_check()
+            return
+
+    def on_right_click(self, event):
+        clicked_idx = self.listbox.index(
+            f"@{event.x},{event.y}"
+        )
+
+        if (
+            clicked_idx is None
+            or clicked_idx < 0
+            or clicked_idx >= self.listbox.size()
+        ):
+            return
+
+        self.listbox.selection_clear(
+            0,
+            tk.END
+        )
+
+        self.listbox.selection_set(
+            clicked_idx
+        )
+
+        selected_name = self.listbox.get(
+            clicked_idx
+        )
+
+        selected_fp = None
+
+        for f in self.files:
+            if f.name == selected_name:
+                selected_fp = f
+                break
+
+        if selected_fp and selected_fp.exists():
+            try:
+                subprocess.Popen(
+                    [
+                        "notepad.exe",
+                        str(selected_fp)
+                    ]
+                )
+            except Exception as e:
+                messagebox.showerror(
+                    "Fehler",
+                    f"Notepad konnte nicht gestartet werden:\n{e}"
+                )
+
+    def _parse_date(self, expiry_str):
+        match = re.search(
+            r'(\d{4}-\d{2}-\d{2})|(\d{2}\.\d{2}\.\d{4})',
+            expiry_str
+        )
+
+        if match:
+            date_str = match.group(0)
+
+            try:
+                if "-" in date_str:
+                    return datetime.strptime(
+                        date_str,
+                        "%Y-%m-%d"
+                    )
+                else:
+                    return datetime.strptime(
+                        date_str,
+                        "%d.%m.%Y"
+                    )
+            except ValueError:
+                return None
+
+        return None
+
+    def _sort_key_expiry(self, item):
+        _, expiry_str = item
+
+        dt = self._parse_date(
+            expiry_str
+        )
+
+        if dt:
+            return (
+                0,
+                dt
+            )
+
+        return (
+            1,
+            expiry_str.lower()
+        )
+##5##
+    def extract(self, event=None):
+
+        if not self.extract_enabled:
+            return
+
+        if self.current_folder != input_path_hits:
+            messagebox.showwarning(
+                "Hinweis",
+                "MAC-Extrahieren ist nur im Ordner 'Hits' möglich."
+            )
+            return
+
+        selections = self.listbox.curselection()
+
+        if isinstance(selections, int):
+            selections = (selections,)
+
+        if not selections:
+            messagebox.showwarning(
+                "Hinweis",
+                "Bitte mindestens eine Datei auswählen."
+            )
+            return
+
+        global_groups = {}
+        now = datetime.now()
+
+        first_idx = selections[0]
+        first_fp = self.files[first_idx]
+
+        prefix = (
+            "zusammengefügt_"
+            if len(selections) > 1
+            else ""
+        )
+
+        for idx in selections:
+            fp = self.files[idx]
+
+            current_url = "Unbekannte_URL"
+            current_mac = None
+
+            with open(
+                fp,
+                "r",
+                encoding="utf-8",
+                errors="ignore"
+            ) as f:
+
+                for line in f:
+                    m = re.search(
+                        r'(?:Panel|Host|Server|Portal|URL).*?(https?://\S+)',
+                        line,
+                        re.I
+                    )
+
+                    if m:
+                        current_url = re.sub(
+                            r'/c/?$',
+                            '',
+                            m.group(1)
+                        )
+
+                        if current_url not in global_groups:
+                            global_groups[current_url] = {}
+
+                    m = re.search(
+                        r'Mac\s*(?:➤|:|->|-|>)\s*'
+                        r'((?:[0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2})',
+                        line,
+                        re.I
+                    )
+
+                    if m:
+                        current_mac = m.group(1).upper()
+                        continue
+
+                    m = re.search(
+                        r'Expires\s*(?:➤|:|->|-|>)\s*(.+)',
+                        line,
+                        re.I
+                    )
+
+                    if m and current_mac:
+                        expiry_text = m.group(1).strip()
+
+                        dt = self._parse_date(
+                            expiry_text
+                        )
+
+                        if dt and dt < now:
+                            current_mac = None
+                            continue
+
+                        if current_url not in global_groups:
+                            global_groups[current_url] = {}
+
+                        global_groups[current_url][current_mac] = expiry_text
+                        current_mac = None
+
+        hat_daten = any(
+            data
+            for data in global_groups.values()
+        )
+
+        if not hat_daten:
+            for idx in selections:
+                self.listbox.itemconfig(
+                    idx,
+                    fg="red",
+                    selectforeground="red"
+                )
+
+            messagebox.showerror(
+                "Fehler beim Extrahieren",
+                "Keine gültigen Daten gefunden!"
+            )
+            return
+
+        input_path.mkdir(
+            parents=True,
+            exist_ok=True
+        )
+
+        out = (
+            input_path
+            / f"{prefix}mac_{first_fp.stem}.txt"
+        )
+
+        if out.exists():
+            antwort = messagebox.askyesnocancel(
+                "Datei existiert bereits",
+                f"Die Datei '{out.name}' existiert schon.\n\n"
+                f"Möchtest du sie überschreiben?"
+            )
+
+            if antwort is None:
+                return
+
+            elif antwort is False:
+                zaehler = 1
+
+                while True:
+                    out = (
+                        input_path
+                        / f"{prefix}mac_{first_fp.stem}_{zaehler}.txt"
+                    )
+
+                    if not out.exists():
+                        break
+
+                    zaehler += 1
+
+        out_fb = output_path_fb / out.name
+
+        fb_ueberschrieben = False
+        fb_neu_angelegt = False
+
+        try:
+            output_path_fb.mkdir(
+                parents=True,
+                exist_ok=True
+            )
+
+            if out_fb.exists():
+                antwort_fb = messagebox.askyesnocancel(
+                    "Fritz!Box Datei existiert bereits",
+                    f"Die Datei '{out_fb.name}' existiert schon auf der Fritz!Box.\n\n"
+                    f"Möchtest du sie überschreiben?"
+                )
+
+                # Terminal nach der Fritz!Box-Abfrage nach vorne holen
+                try:
+                    import ctypes
+
+                    hwnd = ctypes.windll.kernel32.GetConsoleWindow()
+
+                    if hwnd:
+                        ctypes.windll.user32.ShowWindow(hwnd, 5)
+                        ctypes.windll.user32.SetForegroundWindow(hwnd)
+
+                except Exception:
+                    pass
+
+                if antwort_fb is None:
+                    return
+
+                elif antwort_fb is True:
+                    fb_ueberschrieben = True
+
+                elif antwort_fb is False:
+                    fb_neu_angelegt = True
+                    zaehler_fb = 1
+
+                    while True:
+                        out_fb = (
+                            output_path_fb
+                            / f"{prefix}mac_{first_fp.stem}_{zaehler_fb}.txt"
+                        )
+
+                        if not out_fb.exists():
+                            break
+
+                        zaehler_fb += 1
+
+        except Exception:
+            out_fb = output_path_fb / out.name
+##6##
+        printed_urls = set()
+
+        written_blocks = 0
+
+        with open(
+            out,
+            "w",
+            encoding="utf-8"
+        ) as w:
+
+            for url, data in global_groups.items():
+
+                if data:
+
+                    if written_blocks > 0:
+                        w.write("\n")
+
+                    if url not in printed_urls:
+                        w.write(
+                            url + "\n"
+                        )
+                        printed_urls.add(url)
+
+                    else:
+                        w.write("\n")
+
+                    sorted_data = sorted(
+                        data.items(),
+                        key=self._sort_key_expiry
+                    )
+
+                    for mac, expiry in sorted_data:
+                        w.write(
+                            f"{mac}     |{expiry}\n"
+                        )
+
+                    written_blocks += 1
+
+        printed_urls.clear()
+
+        fb_gespeichert = False
+
+        try:
+            with open(
+                out_fb,
+                "w",
+                encoding="utf-8"
+            ) as w_fb:
+
+                written_blocks_fb = 0
+
+                for url, data in global_groups.items():
+
+                    if data:
+
+                        if written_blocks_fb > 0:
+                            w_fb.write("\n")
+
+                        if url not in printed_urls:
+                            w_fb.write(
+                                url + "\n"
+                            )
+                            printed_urls.add(url)
+
+                        else:
+                            w_fb.write("\n")
+
+                        sorted_data = sorted(
+                            data.items(),
+                            key=self._sort_key_expiry
+                        )
+
+                        for mac, expiry in sorted_data:
+                            w_fb.write(
+                                f"{mac}     |{expiry}\n"
+                            )
+
+                        written_blocks_fb += 1
+
+            fb_gespeichert = True
+
+        except Exception:
+            pass
+
+        for idx in selections:
+            self.listbox.itemconfig(
+                idx,
+                fg=COLOR_TEXT_MAIN,
+                selectforeground="white"
+            )
+
+        if fb_gespeichert:
+
+            if fb_ueberschrieben:
+
+                messagebox.showinfo(
+                    "Fertig",
+                    f"Erfolgreich gespeichert!\n\n"
+                    f"1. Lokale Datei aktualisiert:\n"
+                    f"{out}\n\n"
+                    f"2. Fritz!Box Datei wurde ÜBERSCHRIEBEN:\n"
+                    f"{out_fb}\n\n"
+                    f"(Duplikate wurden entfernt)"
+                )
+
+            elif fb_neu_angelegt:
+
+                messagebox.showinfo(
+                    "Fertig",
+                    f"Erfolgreich gespeichert!\n\n"
+                    f"1. Lokale Datei erstellt:\n"
+                    f"{out}\n\n"
+                    f"2. Fritz!Box Datei NEU ANGELEGT unter:\n"
+                    f"{out_fb}\n\n"
+                    f"(Duplikate wurden entfernt)"
+                )
+
+            else:
+
+                messagebox.showinfo(
+                    "Fertig",
+                    f"Erfolgreich gespeichert in:\n"
+                    f"1. {out}\n\n"
+                    f"2. {out_fb}\n\n"
+                    f"(Duplikate wurden entfernt)"
+                )
+
+        else:
+
+            messagebox.showinfo(
+                "Fertig",
+                f"Gespeichert in:\n"
+                f"{out}\n\n"
+                f"Hinweis: Fritz!Box (Z:) war nicht erreichbar!"
+            )
+
+        if out.exists():
+
+            antwort_notepad = messagebox.askyesno(
+                "Datei öffnen",
+                "Möchtest du die extrahierte Datei jetzt im Notepad öffnen?"
+            )
+
+            if antwort_notepad:
+
+                try:
+                    subprocess.Popen(
+                        [
+                            "notepad.exe",
+                            str(out)
+                        ]
+                    )
+
+                except Exception as e:
+
+                    messagebox.showerror(
+                        "Fehler",
+                        f"Notepad konnte nicht gestartet werden:\n{e}"
+                    )
+
+    def on_close(self):
+        self.root.destroy()
+        sys.exit()
+
+if __name__ == "__main__":
+    signal.signal(signal.SIGINT, handle_ctrl_c)
+
+    r = tk.Tk()
+    App(r)
+    r.mainloop()
